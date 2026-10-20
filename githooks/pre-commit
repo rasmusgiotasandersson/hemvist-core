@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Pre-commit checks for this repo.
+# Activate once per clone with: git config core.hooksPath .template/githooks
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+formula_files=()
+while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    if [ -f "$f" ] && grep -q '<!-- FORMULAS:' "$f"; then
+        formula_files+=("$f")
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACM -- '*.md')
+
+if [ "${#formula_files[@]}" -gt 0 ]; then
+    echo "Checking formula-backed tables are up to date: ${formula_files[*]}"
+    set +e
+    uv run .template/scripts/eval_tables.py --check "${formula_files[@]}"
+    status=$?
+    set -e
+    if [ "$status" -eq 1 ]; then
+        echo
+        echo "Stale table(s) detected. Run:"
+        echo "  uv run .template/scripts/eval_tables.py ${formula_files[*]}"
+        echo "then re-stage and commit again."
+        exit 1
+    elif [ "$status" -ne 0 ]; then
+        echo
+        echo "Formula error(s) above -- fix the table or the formula block."
+        exit 1
+    fi
+fi
+
+echo "Running eval_tables.py test suite..."
+uv run .template/scripts/test_eval_tables.py
