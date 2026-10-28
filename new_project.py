@@ -7,7 +7,7 @@
 The project gets a new git history of its own, with .template/ (the reusable parts, pinned at the version you
 cloned) and the project's starter files. The template's history is fetched into the same repo as a separate
 remote, so it never appears in the project's own log. Later versions are taken only with .template/update.py.
-Standard library only. Opens the workspace in your browser when run from a terminal.
+Standard library only. Opens the workspace in your browser when run from a terminal, and closes it with the window.
 """
 import io
 import os
@@ -86,10 +86,11 @@ def main(argv):
     for item in list(P.iterdir()):
         shutil.move(str(item), str(C / item.name))
 
-    print(f"Created the project in {C}. Start your AI coding agent in that folder to begin the interview.")
+    print(f"Created the project in {C}. Its workspace opens in your browser; the Agent button there talks to Claude in this folder.\n"
+          "To open it again later, run this in the folder:  uv run .template/workspace.py")
     if "--no-workspace" not in flags:
         try:
-            subprocess.run(["uv", "run", str(C / ".template" / "workspace" / "server.py"), "--open"], cwd=C, env=env)
+            subprocess.run(["uv", "run", str(C / ".template" / "workspace.py")], cwd=C, env=env)
         except KeyboardInterrupt:
             pass
 
