@@ -43,7 +43,7 @@ main() {
   UPSTREAM="$(git remote get-url origin 2>/dev/null)" || die "No 'origin' remote: clone the template first (git clone <address> my-project)."
   [ "$(cd "$UPSTREAM" 2>/dev/null && pwd -P)" != "$C" ] || die "This is the template's own repository, not a clone of it. Clone it first (git clone <address> my-project)."
   [ -z "$(git status --porcelain)" ] || die "This clone has uncommitted changes; commit or discard them first."
-  [ -z "$(git log --oneline --not --remotes | head -1)" ] || die "This clone has commits that exist nowhere else; push them first."
+  [ -z "$(git log --oneline HEAD --not --remotes | head -1)" ] || die "This clone has commits that exist nowhere else; push them first."
 
   echo "This turns $C into a project named $(basename "$C"), at template version $(git rev-parse --short HEAD)."
   echo "The clone's git history is replaced by a new one. Updates will come from $UPSTREAM."
