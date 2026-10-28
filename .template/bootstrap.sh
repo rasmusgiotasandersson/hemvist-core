@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Run from the root of a new repo, after adding this template as a
-# subtree at .template/:
-#   git subtree add --prefix=.template ~/project-template master --squash
-#   .template/bootstrap.sh
-# Copies the project-owned skeleton files (never overwriting), links the
-# commands directory, enables the pre-commit hook and locks Python deps.
+# Run from the root of a repo that has the template in .template/ (new-project.sh does this for a
+# new project; run it again once in a fresh clone of an existing project to enable its hook).
+# Copies the project-owned skeleton files (never overwriting), links the commands directory,
+# enables the pre-commit hook and locks Python deps.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
-[ -d .template/skeleton ] || { echo "No .template/skeleton: add the subtree first." >&2; exit 1; }
+[ -d .template/skeleton ] || { echo "No .template/skeleton: this repo has no template folder." >&2; exit 1; }
 
 # -n: never overwrite a file the project already owns.
 cp -Rn .template/skeleton/. . || true   # cp -n exits non-zero when it skips a file the project already has
