@@ -43,7 +43,7 @@ if [ "${#formula_files[@]}" -gt 0 ]; then
     fi
 fi
 
-echo "Running eval_tables.py test suite..."
-uv run .template/scripts/test_eval_tables.py
-echo "Running workspace link tests..."
-uv run .template/workspace/test_links.py
+# Tests print their own negative-case messages, so show their output only when one fails.
+for t in .template/scripts/test_eval_tables.py .template/workspace/test_links.py; do
+    out="$(uv run "$t" 2>&1)" || { echo "$out"; echo; echo "Test failed: $t"; exit 1; }
+done
