@@ -246,12 +246,9 @@ def process_table_and_formulas(table_text, formula_text):
     return "\n".join(formatted_lines), errors
 
 
-def process_file(file_path, check=False):
-    path = Path(file_path)
-    if not path.exists():
-        return Result(False, [f"File not found: {file_path}"])
-
-    content = path.read_text(encoding='utf-8')
+def process_text(content):
+    """Evaluate every formula-backed table in a piece of markdown. Returns (new_content, errors).
+    The same logic process_file applies to a file; the workspace editor uses it for table edits."""
     errors = []
 
     def replacer(match):
@@ -265,7 +262,16 @@ def process_file(file_path, check=False):
         errors.extend(table_errors)
         return f"{updated_table}\n\n{formulas_full}"
 
-    new_content = TABLE_AND_FORMULAS_REGEX.sub(replacer, content)
+    return TABLE_AND_FORMULAS_REGEX.sub(replacer, content), errors
+
+
+def process_file(file_path, check=False):
+    path = Path(file_path)
+    if not path.exists():
+        return Result(False, [f"File not found: {file_path}"])
+
+    content = path.read_text(encoding='utf-8')
+    new_content, errors = process_text(content)
 
     for err in errors:
         print(f"{file_path}: {err}", file=sys.stderr)

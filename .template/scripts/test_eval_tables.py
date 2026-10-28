@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).parent))
-from eval_tables import eval_expression, FormulaError, process_file
+from eval_tables import eval_expression, FormulaError, process_file, process_text
 
 
 class TestEvalExpression(unittest.TestCase):
@@ -180,6 +180,26 @@ class TestFormulaErrorsFailLoudly(unittest.TestCase):
         self.assertTrue(result.errors)
         self.assertEqual(after, before)
         self.assertIn("stray", after)
+
+
+class TestProcessText(unittest.TestCase):
+    TABLE = "| Rate | Hours | Total |\n|---|---|---|\n| 100 | 8 | 0 |\n\n<!-- FORMULAS:\nTotal = `Rate` * `Hours`\n-->\n"
+
+    def test_computes_and_aligns_without_a_file(self):
+        out, errors = process_text(self.TABLE)
+        self.assertEqual(errors, [])
+        self.assertIn("| 100  | 8     | 800   |", out)
+        self.assertTrue(out.endswith("<!-- FORMULAS:\nTotal = `Rate` * `Hours`\n-->\n"))
+
+    def test_reports_errors_and_leaves_other_text_alone(self):
+        bad = self.TABLE.replace("| 100 |", "| TBD |")
+        out, errors = process_text("Intro\n\n" + bad + "\nOutro\n")
+        self.assertTrue(any("non-numeric" in e for e in errors))
+        self.assertTrue(out.startswith("Intro\n\n") and out.endswith("Outro\n"))
+
+    def test_a_table_without_a_formula_block_is_untouched(self):
+        plain = "| a | b |\n|---|---|\n| 1 | 2 |\n"
+        self.assertEqual(process_text(plain), (plain, []))
 
 
 if __name__ == '__main__':
