@@ -2,10 +2,11 @@
 # Turn a fresh clone of this repo into a project:
 #   git clone <address of this repo> my-project
 #   cd my-project && ./new-project.sh
-# The clone's own history is replaced by a new project history in which the template sits in
-# .template/, pinned at the version you cloned. Later versions are taken only with
-# .template/update.sh. Checks for git, uv and an AI coding agent first (offering to install uv and
-# Claude Code if missing), and opens the workspace in your browser when run from a terminal.
+# The project gets a new git history of its own, with .template/ (the reusable parts, pinned at the
+# version you cloned) and the project's starter files. The template's history is fetched into the
+# same repo as a separate remote, so it never appears in the project's own log. Later versions are
+# taken only with .template/update.sh. Checks for git, uv and an AI coding agent first (offering to
+# install uv and Claude Code if missing), and opens the workspace in your browser from a terminal.
 set -euo pipefail
 
 ask() { local a; { read -rp "$1 [y/N] " a </dev/tty; } 2>/dev/null || return 1; [[ "${a:-n}" =~ ^[Yy] ]]; }
@@ -23,7 +24,6 @@ main() {
       Darwin) die "git is missing. Run: xcode-select --install   (or: brew install git), then run this again." ;;
       *)      die "git is missing. Install it with your package manager (e.g. sudo apt install git), then run this again." ;;
     esac; }
-  git subtree >/dev/null 2>&1 || [ $? -eq 129 ] || die "git subtree is missing; it ships with git. Reinstall git, then run this again."
 
   command -v uv >/dev/null || {
     echo "uv (runs the template's Python scripts) is missing."
@@ -38,26 +38,29 @@ main() {
   fi
 
   # Only a fresh clone is turned into a project: this replaces the folder's contents and history.
-  [ -f bootstrap.sh ] && [ -d skeleton ] && [ -d workspace ] || die "Run this inside a clone of the template."
-  [ ! -e .template ] || die "This folder is already a project."
+  [ -d .template/skeleton ] && [ -f new-project.sh ] || die "Run this inside a clone of the template."
+  [ ! -e .template-source ] || die "This folder is already a project."
   UPSTREAM="$(git remote get-url origin 2>/dev/null)" || die "No 'origin' remote: clone the template first (git clone <address> my-project)."
   [ "$(cd "$UPSTREAM" 2>/dev/null && pwd -P)" != "$C" ] || die "This is the template's own repository, not a clone of it. Clone it first (git clone <address> my-project)."
   [ -z "$(git status --porcelain)" ] || die "This clone has uncommitted changes; commit or discard them first."
   [ -z "$(git log --oneline HEAD --not --remotes | head -1)" ] || die "This clone has commits that exist nowhere else; push them first."
 
-  echo "This turns $C into a project named $(basename "$C"), at template version $(git rev-parse --short HEAD)."
+  SHA="$(git rev-parse HEAD)"
+  echo "This turns $C into a project named $(basename "$C"), using template version $(git rev-parse --short "$SHA")."
   echo "The clone's git history is replaced by a new one. Updates will come from $UPSTREAM."
   ask "Continue?" || die "Nothing changed."
 
   # Build the project beside the clone, then swap it in.
-  SHA="$(git rev-parse HEAD)"
   TMP="$(mktemp -d)"; P="$TMP/$(basename "$C")"
-  git init -q "$P" && cd "$P"
-  git commit -q --allow-empty -m "Start project"
-  git subtree add -q --prefix=.template "$C" "$SHA" --squash
-  git config template.url "$UPSTREAM"   # where .template/update.sh and contribute.sh go
+  git init -q "$P"
+  git archive "$SHA" .template | tar -x -C "$P"
+  cd "$P"
+  git config -f .template-source template.url "$UPSTREAM"
+  git config -f .template-source template.commit "$SHA"
   .template/bootstrap.sh >/dev/null
-  git add -A && git commit -q --no-verify -m "Bootstrap from project-template"
+  . .template/lib.sh
+  ensure_remote   # fetches the template's history as template/*, kept out of the project's log
+  git add -A && git commit -q --no-verify -m "Start project from template $(git rev-parse --short "$SHA")"
 
   mkdir "$TMP/old"
   find "$C" -mindepth 1 -maxdepth 1 -exec mv {} "$TMP/old/" \;

@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 # A commit may change .template/ or the project's own files, never both: .template/ commits are sent
 # upstream as pull requests, so their messages must describe only the template.
-staged="$(git diff --cached --name-only)"
+staged="$(git diff --cached --name-only | grep -vx '\.template-source' || true)"   # the version record may ride along with .template/ changes
 if grep -q '^\.template/' <<<"$staged" && grep -qv '^\.template/' <<<"$staged"; then
     echo "This commit changes both .template/ and project files:"
     sed 's/^/  /' <<<"$staged"

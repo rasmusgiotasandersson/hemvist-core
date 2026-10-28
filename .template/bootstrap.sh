@@ -11,7 +11,7 @@ cd "$(git rev-parse --show-toplevel)"
 [ -d .template/skeleton ] || { echo "No .template/skeleton: add the subtree first." >&2; exit 1; }
 
 # -n: never overwrite a file the project already owns.
-cp -Rn .template/skeleton/. .
+cp -Rn .template/skeleton/. . || true   # cp -n exits non-zero when it skips a file the project already has
 
 mkdir -p .claude
 [ -e .claude/commands ] || ln -s ../.template/commands .claude/commands
