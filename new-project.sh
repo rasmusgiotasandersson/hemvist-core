@@ -9,7 +9,7 @@
 # install uv and Claude Code if missing), and opens the workspace in your browser from a terminal.
 set -euo pipefail
 
-ask() { local a; { read -rp "$1 [y/N] " a </dev/tty; } 2>/dev/null || return 1; [[ "${a:-n}" =~ ^[Yy] ]]; }
+ask() { local a; printf '%s [y/N] ' "$1" >&2; { read -r a </dev/tty; } 2>/dev/null || { echo >&2; return 1; }; [[ "${a:-n}" =~ ^[Yy] ]]; }
 die() { echo "$*" >&2; exit 1; }
 
 main() {
