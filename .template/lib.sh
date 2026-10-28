@@ -12,8 +12,9 @@ require_project() {
   [ -f "$SOURCE_FILE" ] || die "This is not a project made from the template (no $SOURCE_FILE)."
 }
 
-# The template is a fetch-only remote. Its branches arrive as template/*, its tags as template/<tag>
-# (never as plain tags), so none of it is ever pushed to the project's own origin.
+# The template is a fetch-only remote. Its branches arrive as template/*, its tags under
+# refs/template-tags/ (outside refs/tags/, so `git push --tags` never sends them), and nothing of it
+# is pushed to the project's own origin.
 ensure_remote() {
   local url; url="$(source_get url)"
   if git remote get-url template >/dev/null 2>&1; then
@@ -23,7 +24,7 @@ ensure_remote() {
     git config remote.template.pushurl DISABLED
     git config remote.template.tagopt --no-tags
     git config --replace-all remote.template.fetch '+refs/heads/*:refs/remotes/template/*'
-    git config --add remote.template.fetch '+refs/tags/*:refs/tags/template/*'
+    git config --add remote.template.fetch '+refs/tags/*:refs/template-tags/*'
   fi
   git fetch -q template
 }
@@ -31,7 +32,7 @@ ensure_remote() {
 # A tag, branch or commit in the template's history -> commit id.
 resolve() {
   local r
-  for r in "refs/tags/template/$1" "refs/remotes/template/$1" "$1"; do
+  for r in "refs/template-tags/$1" "refs/remotes/template/$1" "$1"; do
     git rev-parse -q --verify "$r^{commit}" 2>/dev/null && return 0
   done
   return 1
