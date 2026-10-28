@@ -86,7 +86,7 @@ def main(argv):
     for item in list(P.iterdir()):
         shutil.move(str(item), str(C / item.name))
 
-    print(f"Created the project in {C}. Its workspace opens in your browser; the Agent button there talks to Claude in this folder.\n"
+    print(f"Created the project in {C}. Its workspace opens in your browser; start your AI coding agent in that folder to begin the interview.\n"
           "To open it again later, run this in the folder:  uv run .template/workspace.py")
     if "--no-workspace" not in flags:
         try:
