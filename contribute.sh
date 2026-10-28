@@ -10,6 +10,17 @@ cd "$(git rev-parse --show-toplevel)"
 URL="${TEMPLATE_URL:-$(git config --get template.url || true)}"
 [ -n "$URL" ] || { echo "Unknown template location. Run: git config template.url /path/to/project-template" >&2; exit 1; }
 [ -z "$(git status --porcelain -- .template)" ] || { echo "Commit your changes to .template/ first." >&2; exit 1; }
+
+# Only commits that changed .template/ alone are sent (the hook enforces this; --no-verify could skip it).
+marker="$(git log -1 --format=%H --grep="^Squashed '.template/'" || true)"
+for c in $(git log --no-merges --format=%H ${marker:+$marker..}HEAD -- .template); do
+  if git diff-tree --no-commit-id --name-only -r "$c" | grep -qv '^\.template/'; then
+    echo "Commit $(git log -1 --format='%h %s' "$c") changes .template/ and other files." >&2
+    echo "Split it so the template part stands alone, then run this again." >&2
+    exit 1
+  fi
+done
+
 BRANCH="contrib/$(date +%Y%m%d-%H%M%S)"
 
 case "$URL" in
