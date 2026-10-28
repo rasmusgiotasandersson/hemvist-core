@@ -34,3 +34,5 @@ fi
 
 echo "Running eval_tables.py test suite..."
 uv run .template/scripts/test_eval_tables.py
+echo "Running workspace link tests..."
+uv run .template/workspace/test_links.py
