@@ -50,7 +50,7 @@ git commit -q --allow-empty -m "Start project"
 git subtree add -q --prefix=.template "$SRC" "$REF" --squash
 git config template.url "$UPSTREAM"   # where .template/update.sh and contribute.sh go
 .template/bootstrap.sh >/dev/null
-git add -A && git commit -q -m "Bootstrap from project-template"
+git add -A && git commit -q --no-verify -m "Bootstrap from project-template"
 
 echo "Created $PWD. Start Claude Code in that folder to begin the interview."
 exec uv run .template/workspace/server.py --open
