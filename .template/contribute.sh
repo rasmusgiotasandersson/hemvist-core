@@ -18,7 +18,7 @@ since="$(git rev-parse -q --verify refs/template/contributed || true)"
 commits=()
 while read -r c; do
   [ -n "$c" ] || continue
-  files="$(git diff-tree --no-commit-id --name-only -r "$c")"
+  files="$(git diff-tree --root --no-commit-id --name-only -r "$c")"
   grep -qx "$SOURCE_FILE" <<<"$files" && continue
   if grep -qv '^\.template/' <<<"$files"; then
     die "Commit $(git log -1 --format='%h %s' "$c") changes .template/ and other files. Split it so the template part stands alone."
