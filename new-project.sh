@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Start a new project in one step, from a clone of this repo:
-#   ./new-project.sh            (asks for the folder name)
-#   ./new-project.sh my-project
+#   ./new-project.sh                    (asks for a name and where to put it)
+#   ./new-project.sh my-project         (created in the current folder)
+#   ./new-project.sh ~/work/my-project  (created at that path)
 # It also runs straight from GitHub, which fetches the template instead of using a clone:
 #   curl -fsSL https://raw.githubusercontent.com/OWNER/project-template/master/new-project.sh | bash -s -- my-project
 # Creates the folder, wires it to the template and opens its workspace.
@@ -11,8 +12,14 @@ set -euo pipefail
 TEMPLATE_URL="${TEMPLATE_URL:-https://github.com/OWNER/project-template}"
 TEMPLATE_REF="${TEMPLATE_REF:-master}"
 
-if [ $# -eq 0 ] && [ -r /dev/tty ]; then read -rp "Project folder name: " name </dev/tty; set -- "$name"; fi
-[ $# -eq 1 ] && [ -n "$1" ] || { echo "Usage: new-project.sh PROJECT-FOLDER" >&2; exit 1; }
+# With no arguments, ask for a name and where to put it (default: the current folder).
+if [ $# -eq 0 ] && [ -r /dev/tty ]; then
+  read -rp "Project name: " name </dev/tty
+  read -rp "Create it in [$PWD]: " parent </dev/tty
+  parent="${parent:-$PWD}"; parent="${parent/#\~/$HOME}"
+  set -- "$parent/$name"
+fi
+[ $# -eq 1 ] && [ -n "${1##*/}" ] || { echo "Usage: new-project.sh [PATH/]PROJECT-NAME" >&2; exit 1; }
 [ ! -e "$1" ] || { echo "$1 already exists." >&2; exit 1; }
 command -v git >/dev/null || { echo "git is needed: https://git-scm.com/downloads" >&2; exit 1; }
 git subtree >/dev/null 2>&1 || [ $? -eq 129 ] || { echo "git subtree is needed (it ships with git; reinstall git)." >&2; exit 1; }
