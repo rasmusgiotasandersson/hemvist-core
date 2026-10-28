@@ -17,6 +17,8 @@ mkdir -p .claude
 [ -e .claude/commands ] || ln -s ../.template/commands .claude/commands
 
 git config core.hooksPath .template/githooks
-sed -i.bak "s/CHANGE-ME/$(basename "$PWD")/" pyproject.toml && rm pyproject.toml.bak
+# The folder name becomes the package name, which may only hold letters, digits, - _ and .
+name="$(basename "$PWD" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/^[^A-Za-z0-9]*//; s/[^A-Za-z0-9]*$//')"
+sed -i.bak "s/CHANGE-ME/${name:-project}/" pyproject.toml && rm pyproject.toml.bak
 uv lock
 echo "Done. Next: ask an agent to start — PROJECT.md holds its first task."
