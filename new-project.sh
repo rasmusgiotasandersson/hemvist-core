@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Start a new project in one step. Either run it straight from GitHub:
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/project-template/master/new-project.sh | bash -s -- my-project
-# or from a clone of this repo:
+# Start a new project in one step, from a clone of this repo:
+#   ./new-project.sh            (asks for the folder name)
 #   ./new-project.sh my-project
+# It also runs straight from GitHub, which fetches the template instead of using a clone:
+#   curl -fsSL https://raw.githubusercontent.com/OWNER/project-template/master/new-project.sh | bash -s -- my-project
 # Creates the folder, wires it to the template and opens its workspace.
 # TEMPLATE_URL and TEMPLATE_REF override where the template comes from.
 set -euo pipefail
@@ -10,7 +11,8 @@ set -euo pipefail
 TEMPLATE_URL="${TEMPLATE_URL:-https://github.com/OWNER/project-template}"
 TEMPLATE_REF="${TEMPLATE_REF:-master}"
 
-[ $# -eq 1 ] || { echo "Usage: new-project.sh PROJECT-FOLDER" >&2; exit 1; }
+if [ $# -eq 0 ] && [ -r /dev/tty ]; then read -rp "Project folder name: " name </dev/tty; set -- "$name"; fi
+[ $# -eq 1 ] && [ -n "$1" ] || { echo "Usage: new-project.sh PROJECT-FOLDER" >&2; exit 1; }
 [ ! -e "$1" ] || { echo "$1 already exists." >&2; exit 1; }
 command -v git >/dev/null || { echo "git is needed: https://git-scm.com/downloads" >&2; exit 1; }
 git subtree >/dev/null 2>&1 || [ $? -eq 129 ] || { echo "git subtree is needed (it ships with git; reinstall git)." >&2; exit 1; }
