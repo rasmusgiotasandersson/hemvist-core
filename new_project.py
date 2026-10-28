@@ -10,6 +10,7 @@ remote, so it never appears in the project's own log. Later versions are taken o
 Standard library only. Opens the workspace in your browser when run from a terminal.
 """
 import io
+import os
 import shutil
 import subprocess
 import sys
@@ -71,7 +72,9 @@ def main(argv):
         tar.extractall(P, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
     source_set("url", upstream, P)
     source_set("commit", sha, P)
-    subprocess.run([sys.executable, str(P / ".template" / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL)
+    # The environment uv made for this clone is about to be replaced, so the new project must not inherit it.
+    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    subprocess.run([sys.executable, str(P / ".template" / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
     ensure_remote(P)   # fetches the template's history as template/*, kept out of the project's log
     git("add", "-A", cwd=P)
     git("commit", "-q", "--no-verify", "-m", f"Start project from template {short}", cwd=P)
@@ -86,7 +89,7 @@ def main(argv):
     print(f"Created the project in {C}. Start your AI coding agent in that folder to begin the interview.")
     if "--no-workspace" not in flags:
         try:
-            subprocess.run(["uv", "run", str(C / ".template" / "workspace" / "server.py"), "--open"], cwd=C)
+            subprocess.run(["uv", "run", str(C / ".template" / "workspace" / "server.py"), "--open"], cwd=C, env=env)
         except KeyboardInterrupt:
             pass
 
