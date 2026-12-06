@@ -4,10 +4,10 @@
     cd my-project
     uv run new_project.py
 
-The project gets a new git history of its own, with .template/ (the reusable parts, pinned at the version you
-cloned) and the project's starter files. The template's history is fetched into the same repo as a separate
-remote, so it never appears in the project's own log. Later versions are taken only with .template/update.py.
-Standard library only. Opens the workspace in your browser when run from a terminal, and closes it with the window.
+The project gets a new git history of its own, with .soredia/ (the kit: the reusable parts, pinned at the version
+you cloned, with this repo as its upstream) and the project's starter files. The upstream's history is fetched into the
+same repo as a separate remote, so it never appears in the project's own log. Later versions are taken only with
+.soredia/update.py. Standard library only. Open the project in the desktop app, or work in it with any agent or editor.
 """
 import io
 import os
@@ -19,13 +19,12 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / ".template"))
-from lib import die, ensure_remote, git, git_ok, need_uv, source_set   # noqa: E402
+sys.path.insert(0, str(HERE / ".soredia"))
+from lib import KIT, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set   # noqa: E402
 
 
 def main(argv):
-    flags = {a for a in argv if a.startswith("--")}
-    if len(argv) != len(flags & {"--no-workspace"}):
+    if argv:
         die("Usage: uv run new_project.py   (run it inside a fresh clone of the template)")
     C = HERE
 
@@ -38,9 +37,9 @@ def main(argv):
               "for example Claude Code: https://claude.com/claude-code\n")
 
     # Only a fresh clone is turned into a project: this replaces the folder's contents and history.
-    if not (C / ".template" / "skeleton").is_dir() or not (C / "new_project.py").is_file():
+    if not (C / KIT / "skeleton").is_dir() or not (C / "new_project.py").is_file():
         die("Run this inside a clone of the template.")
-    if (C / ".template-source").exists():
+    if (C / SOURCE_FILE).exists():
         die("This folder is already a project.")
     upstream = git("remote", "get-url", "origin", cwd=C, check=False).strip()
     if not upstream:
@@ -54,7 +53,7 @@ def main(argv):
 
     sha = git("rev-parse", "HEAD", cwd=C).strip()
     short = git("rev-parse", "--short", sha, cwd=C).strip()
-    print(f"This turns {C} into a project named {C.name}, using template version {short}.")
+    print(f"This turns {C} into a project named {C.name}, using kit version {short}.")
     print(f"The clone's git history is replaced by a new one. Updates will come from {upstream}.")
     try:
         answer = input("Continue? [y/N] ")
@@ -67,15 +66,15 @@ def main(argv):
     tmp = Path(tempfile.mkdtemp())
     P = tmp / C.name
     git("init", "-q", str(P))
-    archive = subprocess.run(["git", "archive", sha, ".template"], cwd=C, capture_output=True, check=True).stdout
+    archive = subprocess.run(["git", "archive", sha, KIT], cwd=C, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(P, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
     source_set("url", upstream, P)
     source_set("commit", sha, P)
     # The environment uv made for this clone is about to be replaced, so the new project must not inherit it.
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    subprocess.run([sys.executable, str(P / ".template" / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
-    ensure_remote(P)   # fetches the template's history as template/*, kept out of the project's log
+    subprocess.run([sys.executable, str(P / KIT / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
+    ensure_remote(P)   # fetches the upstream's history as upstream/*, kept out of the project's log
     git("add", "-A", cwd=P)
     git("commit", "-q", "--no-verify", "-m", f"Start project from template {short}", cwd=P)
 
@@ -86,14 +85,7 @@ def main(argv):
     for item in list(P.iterdir()):
         shutil.move(str(item), str(C / item.name))
 
-    print(f"Created the project in {C}. Its workspace opens in your browser; start your AI coding agent in that folder to begin the interview.\n"
-          "To open it again later, run this in the folder:  uv run .template/workspace.py")
-    if "--no-workspace" not in flags:
-        try:
-            subprocess.run(["uv", "run", str(C / ".template" / "workspace.py")], cwd=C, env=env)
-        except KeyboardInterrupt:
-            pass
-
+    print(f"Created the project in {C}. Open it in the desktop app, or start your AI coding agent in that folder to begin the interview.")
 
 if __name__ == "__main__":
     main(sys.argv[1:])
