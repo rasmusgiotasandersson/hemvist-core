@@ -44,7 +44,7 @@ class TestTemplateFlow(unittest.TestCase):
         return self.tmp / name
 
     def convert(self, clone, answer="y\n"):
-        return run(sys.executable, "new_project.py", "--no-workspace", cwd=clone, stdin=answer, check=False)
+        return run(sys.executable, "new_project.py", cwd=clone, stdin=answer, check=False)
 
     def test_guards_refuse_unsafe_clones(self):
         selfish = self.clone("selfish")

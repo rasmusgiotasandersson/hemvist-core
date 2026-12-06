@@ -248,7 +248,7 @@ def process_table_and_formulas(table_text, formula_text):
 
 def process_text(content):
     """Evaluate every formula-backed table in a piece of markdown. Returns (new_content, errors).
-    The same logic process_file applies to a file; the workspace editor uses it for table edits."""
+    The same logic process_file applies to a file; the app uses it for table edits."""
     errors = []
 
     def replacer(match):
