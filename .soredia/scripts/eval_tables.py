@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-.template/scripts/eval_tables.py
+.soredia/scripts/eval_tables.py
 
 Evaluates deterministic formulas in Markdown tables.
 Scans for Markdown tables followed by a <!-- FORMULAS: ... --> block.
@@ -9,7 +9,7 @@ Column references in a formula must be backtick-quoted, e.g.:
     Monthly Gross Revenue (SEK) = `Hourly Rate (SEK)` * `Hours / Week` * 4.2
 
 Usage:
-    uv run .template/scripts/eval_tables.py [--check] <file.md> [file2.md ...]
+    uv run .soredia/scripts/eval_tables.py [--check] <file.md> [file2.md ...]
 
 --check reports whether any file is stale (without writing) and exits
 with status 1 if so; used by the pre-commit hook.
@@ -301,7 +301,7 @@ if __name__ == '__main__':
         argv = argv[1:]
 
     if not argv:
-        print("Usage: uv run .template/scripts/eval_tables.py [--check] <file.md> [file2.md ...]")
+        print("Usage: uv run .soredia/scripts/eval_tables.py [--check] <file.md> [file2.md ...]")
         sys.exit(1)
 
     stale = False
