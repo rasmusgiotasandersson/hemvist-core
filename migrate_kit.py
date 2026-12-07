@@ -169,7 +169,7 @@ def migrate(proj, url, dry, theirs):
         git("checkout", "-q", commit, cwd=proj)
     left = proj / OLD   # what git does not track: caches and the like
     if left.is_dir():
-        if all(p.name in JUNK or any(part in JUNK for part in p.relative_to(left).parts) for p in left.rglob("*")):
+        if all(p.name in JUNK or any(part in JUNK for part in p.relative_to(left).parts) for p in left.rglob("*") if not p.is_dir()):
             shutil.rmtree(left)
         else:
             print(f"  {OLD}/ still holds files git does not track; look through them and delete the folder")
