@@ -4,10 +4,10 @@
     cd my-project
     uv run new_project.py
 
-The project gets a new git history of its own, with .soredia/ (the kit: the reusable parts, pinned at the version
+The project gets a new git history of its own, with .hemvist/ (the kit: the reusable parts, pinned at the version
 you cloned, with this repo as its upstream) and the project's starter files. The upstream's history is fetched into the
 same repo as a separate remote, so it never appears in the project's own log. Later versions are taken only with
-.soredia/update.py. Standard library only. Open the project in the desktop app, or work in it with any agent or editor.
+.hemvist/update.py. Standard library only. Open the project in the desktop app, or work in it with any agent or editor.
 """
 import io
 import os
@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / ".soredia"))
+sys.path.insert(0, str(HERE / ".hemvist"))
 from lib import KIT, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set   # noqa: E402
 
 

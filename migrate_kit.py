@@ -2,15 +2,16 @@
 """Move projects made from this repo onto its current kit layout, or point them at this repo's current address:
     uv run migrate_kit.py [--dry-run] [--theirs] [--url ADDRESS] PROJECT...
 
-A project with the older layout (.template/ and .template-source) gets one commit that moves .template/ to .soredia/,
-brings it to this repo's latest version as a three-way patch (so its own edits there are kept), records the upstream
-in .soredia/upstream, and updates what names the old folder: the agent files and other markdown, the generated
-context in AGENTS.md, the .claude/commands link and the hook path. Its old `template` remote goes; update.py adds
-the new `upstream` one when first run. A project made before projects recorded their version gets the version its
-.template/ is closest to. Where the project's own edits to .template/ conflict, nothing is committed; --theirs takes
-this repo's kit as it is instead, dropping those edits, so list them first (git diff BASE:.template HEAD:.template).
+A project with an older layout (.soredia/, or .template/ and .template-source) gets one commit that moves its kit to
+.hemvist/, brings it to this repo's latest version as a three-way patch (so its own edits there are kept), records the
+upstream in .hemvist/upstream, and updates what names the old folder: the agent files and other markdown, the generated
+context in AGENTS.md, the .claude/commands link and the hook path. A .template/ project's old `template` remote goes;
+update.py adds the new `upstream` one when first run. A project made before projects recorded their version gets the
+version its .template/ is closest to. Where the project's own edits to the old kit conflict, nothing is committed;
+--theirs takes this repo's kit as it is instead, dropping those edits, so list them first
+(git diff BASE:.soredia HEAD:.soredia, or .template).
 
-A project already on .soredia/ whose upstream address differs from ADDRESS gets one commit that changes only that,
+A project already on .hemvist/ whose upstream address differs from ADDRESS gets one commit that changes only that,
 which is how projects follow this repo when it moves or is renamed.
 
 ADDRESS defaults to this repo's own path. The commit is built in a separate worktree and then fast-forwarded, so
@@ -26,9 +27,12 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OLD, KIT, PIN, OLD_PIN = ".template", ".soredia", ".soredia/upstream", ".template-source"
+KIT, PIN = ".hemvist", ".hemvist/upstream"
+# Each older layout: its kit folder, where it recorded its upstream, and the git config key holding the commit there.
+LAYOUTS = {".template": (".template-source", "template.commit"), ".soredia": (".soredia/upstream", "upstream.commit")}
+OLD = OLD_PIN = OLD_KEY = None   # set per project by use_layout
 JUNK = {".DS_Store", "Thumbs.db", "desktop.ini", "__pycache__"}
-MARK = "refs/soredia/migrate"
+MARK = "refs/hemvist/migrate"
 AGENT_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md", ".cursor/rules/agents.mdc"}
 PHRASES = [   # the old skeleton's wording, which named the kit "the template"
     ("live in the template folder:", "live in the kit:"),
@@ -40,6 +44,12 @@ PHRASES = [   # the old skeleton's wording, which named the kit "the template"
 
 class Skip(Exception):
     pass
+
+
+def use_layout(old):
+    global OLD, OLD_PIN, OLD_KEY
+    OLD = old
+    OLD_PIN, OLD_KEY = LAYOUTS[old]
 
 
 def git(*args, cwd, check=True, input=None):
@@ -61,7 +71,7 @@ def base_of(proj):
     """The upstream commit the project's .template/ came from: its record, or else the closest one in the history."""
     pin = proj / OLD_PIN
     if pin.exists():
-        c = git("config", "-f", str(pin), "template.commit", cwd=proj, check=False).strip()
+        c = git("config", "-f", str(pin), OLD_KEY, cwd=proj, check=False).strip()
         if c and ok("cat-file", "-e", f"{c}^{{commit}}", cwd=proj):
             return c, "recorded"
         raise Skip(f"its recorded version {c[:7] or '(none)'} is not in this repo's history")
@@ -79,7 +89,7 @@ def base_of(proj):
 
 
 def rewrite(text):
-    text = text.replace(OLD_PIN, PIN).replace(f"{OLD}/", f"{KIT}/")
+    text = text.replace(OLD_PIN, PIN).replace(f"{OLD}/", f"{KIT}/").replace(f"refs/{OLD[1:]}/", f"refs/{KIT[1:]}/")
     for a, b in PHRASES:
         text = text.replace(a, b)
     return text
@@ -175,9 +185,9 @@ def migrate(proj, url, dry, theirs):
             print(f"  {OLD}/ still holds files git does not track; look through them and delete the folder")
     if git("config", "core.hooksPath", cwd=proj, check=False).strip() == f"{OLD}/githooks":
         git("config", "core.hooksPath", f"{KIT}/githooks", cwd=proj)
-    if ok("remote", "get-url", "template", cwd=proj):
+    if OLD == ".template" and ok("remote", "get-url", "template", cwd=proj):
         git("remote", "remove", "template", cwd=proj)
-    for ref in git("for-each-ref", "--format=%(refname)", "refs/template-tags", "refs/template", cwd=proj).split():
+    for ref in git("for-each-ref", "--format=%(refname)", "refs/template-tags", "refs/template", "refs/soredia", cwd=proj).split():
         if ref == "refs/template/contributed":
             git("update-ref", "refs/upstream/contributed", ref, cwd=proj)
         git("update-ref", "-d", ref, cwd=proj)
@@ -222,11 +232,15 @@ def main(argv):
                 raise Skip("not a git repository")
             if proj == HERE:
                 raise Skip("this is the upstream itself")
-            if (proj / KIT).is_dir() and not (proj / OLD).is_dir():
+            olds = [o for o in LAYOUTS if (proj / o).is_dir()]
+            if (proj / KIT).is_dir() and not olds:
                 repoint(proj, url, dry)
                 continue
-            if not (proj / OLD).is_dir():
-                raise Skip(f"it has neither {OLD}/ nor {KIT}/")
+            if not olds:
+                raise Skip(f"it has none of {', '.join(o + '/' for o in LAYOUTS)} or {KIT}/")
+            if len(olds) > 1:
+                raise Skip(f"it has both {olds[0]}/ and {olds[1]}/; remove the stale one first")
+            use_layout(olds[0])
             git("fetch", "-q", "--no-tags", "--no-write-fetch-head", str(HERE), f"+HEAD:{MARK}", cwd=proj)
             try:
                 migrate(proj, url, dry, theirs)
