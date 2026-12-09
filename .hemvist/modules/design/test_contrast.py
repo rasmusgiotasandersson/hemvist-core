@@ -1,4 +1,4 @@
-"""Tests for contrast.py. Run: uv run .soredia/modules/design/test_contrast.py"""
+"""Tests for contrast.py. Run: uv run .hemvist/modules/design/test_contrast.py"""
 import sys
 import unittest
 from pathlib import Path

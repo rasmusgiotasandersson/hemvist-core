@@ -1,6 +1,6 @@
 """Contrast ratios between text and background colours, by the WCAG 2 formula.
 
-Usage: uv run .soredia/modules/design/contrast.py TEXT BACKGROUND [TEXT BACKGROUND ...]
+Usage: uv run .hemvist/modules/design/contrast.py TEXT BACKGROUND [TEXT BACKGROUND ...]
 
 Colours are hex codes (#rgb or #rrggbb, the # optional). For each pair it prints the ratio and
 whether it meets AA (4.5:1 for body text, 3:1 for large text and interface shapes) and AAA (7:1
