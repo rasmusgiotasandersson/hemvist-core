@@ -191,13 +191,25 @@ def migrate(proj, url, dry, theirs):
         if ref == "refs/template/contributed":
             git("update-ref", "refs/upstream/contributed", ref, cwd=proj)
         git("update-ref", "-d", ref, cwd=proj)
+    follow_remote(proj, url)
     print(f"  committed {commit[:7]}")
+
+
+def follow_remote(proj, url):
+    """The fetch-only `upstream` remote update.py set up follows the recorded address; one the person set up is left alone."""
+    if ok("remote", "get-url", "upstream", cwd=proj) and git("config", "remote.upstream.pushurl", cwd=proj, check=False).strip() == "DISABLED" \
+            and git("remote", "get-url", "upstream", cwd=proj).strip() != url:
+        git("remote", "set-url", "upstream", url, cwd=proj)
+        git("remote", "set-url", "--push", "upstream", "DISABLED", cwd=proj)
+        print(f"  upstream remote now fetches from {url}")
 
 
 def repoint(proj, url, dry):
     old = git("config", "-f", str(proj / PIN), "upstream.url", cwd=proj, check=False).strip()
     if old == url:
         print("  already points here")
+        if not dry:
+            follow_remote(proj, url)
         return
     if dirty(proj, PIN):
         raise Skip(f"{PIN} has uncommitted changes")
@@ -207,8 +219,7 @@ def repoint(proj, url, dry):
         return
     git("config", "-f", str(proj / PIN), "upstream.url", url, cwd=proj)
     git("commit", "-q", "--no-verify", "-m", f"Point the kit's upstream at {url}", "--", PIN, cwd=proj)
-    if ok("remote", "get-url", "upstream", cwd=proj) and git("config", "remote.upstream.pushurl", cwd=proj, check=False).strip() == "DISABLED":
-        git("remote", "set-url", "upstream", url, cwd=proj)
+    follow_remote(proj, url)
     print(f"  committed {git('rev-parse', '--short', 'HEAD', cwd=proj).strip()}")
 
 
