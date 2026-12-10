@@ -8,7 +8,7 @@ Before anything else. Not a form to fill in — a conversation, a few back-and-f
 
 Ask open questions and let the answers lead rather than working through a list. What this is about, what they want out of it, what is already settled and what is still open, what a good outcome would look like — and then whatever those answers open up. Stop when you could explain this to someone else and act sensibly in it without asking again.
 
-Then write it up under "What this repo is" below, at whatever length it takes. Agree a working name while you are there — one is needed immediately, for `pyproject.toml` and the folder itself, and it stays renamable.
+Then write it up under "What this repo is" below, at whatever length it takes, and give each person you interviewed a short profile in `people/<name>.md`: their role, what they decide, and how to work with them. Agree a working name while you are there — one is needed immediately, for `pyproject.toml` and the folder itself, and it stays renamable.
 
 The real work starts after that. Delete this section once it is done.
 
