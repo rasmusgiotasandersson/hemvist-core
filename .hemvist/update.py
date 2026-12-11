@@ -7,6 +7,10 @@ The changes between your version and the new one are applied to .hemvist/ as a t
 you made there are kept. Conflicts are left for you to resolve. Starter files the new version adds to
 .hemvist/skeleton/ (such as PLAN.md) are copied into the project when it has none, in a commit of their own;
 files the project already has, or once deleted, are left alone.
+
+    uv run .hemvist/update.py --starter-files OLD NEW
+adds only the starter files new between two upstream versions: what to run after an update made by an older
+update.py, which didn't add them.
 """
 import os
 import shutil
@@ -18,6 +22,14 @@ from lib import KIT, SOURCE_FILE, die, ensure_remote, git, kit_diff, require_pro
 
 def main():
     root = require_project()
+    if sys.argv[1:2] == ["--starter-files"]:
+        if len(sys.argv) != 4:
+            die("Usage: update.py --starter-files OLD NEW")
+        old, new = (resolve(r, root) for r in sys.argv[2:4])
+        if not old or not new:
+            die("No such version in the upstream.")
+        add_starter_files(old, new, root)
+        return
     if git("status", "--porcelain", "--", KIT, cwd=root).strip():
         die("Commit your changes to .hemvist/ first.")
     if git("diff", "--cached", "--name-only", cwd=root).strip():
