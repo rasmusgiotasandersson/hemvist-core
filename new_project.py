@@ -25,7 +25,7 @@ from lib import KIT, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set  
 
 def main(argv):
     if argv:
-        die("Usage: uv run new_project.py   (run it inside a fresh clone of the template)")
+        die("Usage: uv run new_project.py   (run it inside a fresh clone of the upstream)")
     C = HERE
 
     # What is needed first. Nothing is installed for you: each has a guide for every operating system.
@@ -38,14 +38,14 @@ def main(argv):
 
     # Only a fresh clone is turned into a project: this replaces the folder's contents and history.
     if not (C / KIT / "skeleton").is_dir() or not (C / "new_project.py").is_file():
-        die("Run this inside a clone of the template.")
+        die("Run this inside a clone of the upstream.")
     if (C / SOURCE_FILE).exists():
         die("This folder is already a project.")
     upstream = git("remote", "get-url", "origin", cwd=C, check=False).strip()
     if not upstream:
-        die("No 'origin' remote: clone the template first (git clone <address> my-project).")
+        die("No 'origin' remote: clone the upstream first (git clone <address> my-project).")
     if Path(upstream).resolve() == C:
-        die("This is the template's own repository, not a clone of it. Clone it first (git clone <address> my-project).")
+        die("This is the upstream's own repository, not a clone of it. Clone it first (git clone <address> my-project).")
     if git("status", "--porcelain", cwd=C).strip():
         die("This clone has uncommitted changes; commit or discard them first.")
     if git("log", "--oneline", "HEAD", "--not", "--remotes", cwd=C).strip():
@@ -76,7 +76,7 @@ def main(argv):
     subprocess.run([sys.executable, str(P / KIT / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
     ensure_remote(P)   # fetches the upstream's history as upstream/*, kept out of the project's log
     git("add", "-A", cwd=P)
-    git("commit", "-q", "--no-verify", "-m", f"Start project from template {short}", cwd=P)
+    git("commit", "-q", "--no-verify", "-m", f"Start project from upstream {short}", cwd=P)
 
     old = tmp / "old"
     old.mkdir()
