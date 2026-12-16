@@ -3,8 +3,9 @@
     uv run .hemvist/contribute.py
 
 Your commits that touched .hemvist/ are applied, with their messages, to a new branch cut from the upstream's
-latest master and pushed. A github.com upstream gets a fork and a pull request (needs the GitHub CLI, signed in
-with `gh auth login`; untested). Any other address gets the branch to review and merge.
+latest master and pushed. A github.com upstream gets a fork and a pull request, or, when it is your own, the branch
+and a pull request without a fork (needs the GitHub CLI, signed in with `gh auth login`; the push uses that sign-in).
+Any other address gets the branch to review and merge.
 """
 import os
 import re
