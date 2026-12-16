@@ -36,6 +36,17 @@ def push_as_gh(address, branch, cwd):
         time.sleep(wait)
 
 
+def describe(tip, cwd):
+    """The pull request's title and text, from the commits being sent. (`gh pr create --fill` reads them from the project's
+    own history, which shares none with the upstream, and titles several commits after the branch.)"""
+    log = git("log", "--reverse", "--format=%s%x00%b%x00", f"{tip}..HEAD", cwd=cwd).split("\0")
+    commits = [(s.strip(), b.strip()) for s, b in zip(log[::2], log[1::2])]
+    if len(commits) == 1:
+        return commits[0]
+    title = f"{commits[0][0]} (and {len(commits) - 1} more)"
+    return title, "\n\n".join(f"## {s}\n\n{b}".strip() for s, b in commits)
+
+
 def main():
     root = require_project()
     if git("status", "--porcelain", "--", KIT, cwd=root).strip():
@@ -75,7 +86,7 @@ def main():
             patch = subprocess.run(["git", "diff", "--binary", f"{c}^", c, "--", KIT, f":(exclude){SOURCE_FILE}"], cwd=root, capture_output=True).stdout
             if subprocess.run(["git", "apply", "--3way", "--index"], cwd=wt, input=patch).returncode:
                 die(f"Commit {git('log', '-1', '--format=%h %s', c, cwd=root).strip()} does not apply to the upstream's latest version. "
-                    "Run .hemvist/update.py first, then try again.")
+                    "If it builds on an earlier contribution that is not merged yet, wait for that; otherwise run .hemvist/update.py, then try again.")
             if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode == 0:
                 continue   # already in the upstream
             git("commit", "-q", "--no-verify", "-C", c, cwd=wt)
@@ -95,7 +106,8 @@ def main():
                 full = gh("api", "-X", "POST", f"repos/{repo}/forks", "-q", ".full_name")   # the fork you already have, or a new one
             fork = os.environ.get("FORK_URL", f"https://github.com/{full}")
             push_as_gh(fork, branch, wt)
-            if subprocess.run(["gh", "pr", "create", "--repo", repo, "--head", f"{login}:{branch}", "--base", base, "--fill"], cwd=root).returncode:
+            title, body = describe(tip, wt)
+            if subprocess.run(["gh", "pr", "create", "--repo", repo, "--head", f"{login}:{branch}", "--base", base, "--title", title, "--body", body], cwd=root).returncode:
                 die(f"The branch is pushed to {fork}, but the pull request could not be opened. Nothing is recorded as sent: run this again once that is fixed.")
         else:
             git("push", "-q", url, branch, cwd=wt)

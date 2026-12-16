@@ -135,7 +135,7 @@ class TestTemplateFlow(unittest.TestCase):
         git("commit", "-q", "-am", "Point at the stand-in upstream", "--no-verify", cwd=proj)
         stub = self.tmp / "bin" / "gh"
         stub.parent.mkdir()
-        stub.write_text('#!/bin/sh\ncase "$1 $2" in\n  "api user") echo someone ;;\n  "pr create") exit "${PR_EXIT:-0}" ;;\nesac\n')
+        stub.write_text('#!/bin/sh\ncase "$1 $2" in\n  "api user") echo someone ;;\n  "api -X") echo someone/kit ;;\n  "pr create") printf "%s\\n" "$@" > "$(dirname "$0")/pr"; exit "${PR_EXIT:-0}" ;;\nesac\n')
         stub.chmod(0o755)
         agents = proj / ".hemvist" / "AGENTS.md"
         agents.write_text(agents.read_text() + "a rule to send\n")
@@ -152,6 +152,7 @@ class TestTemplateFlow(unittest.TestCase):
         again = contribute()
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertNotIn("No new commits", again.stdout)
+        self.assertIn("--title\nAGENTS: a rule to send\n", (stub.parent / "pr").read_text())   # named after the commit
         self.assertIn("No new commits", contribute().stdout)
 
 
