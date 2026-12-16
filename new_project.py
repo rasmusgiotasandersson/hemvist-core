@@ -85,7 +85,7 @@ def main(argv):
     for item in list(P.iterdir()):
         shutil.move(str(item), str(C / item.name))
 
-    print(f"Created the project in {C}. Open it in the desktop app, or start your AI coding agent in that folder to begin the interview.")
+    print(f"Created the project in {C}. Open it in the desktop app, or start your AI coding agent in that folder and say hello to begin.")
 
 if __name__ == "__main__":
     main(sys.argv[1:])
