@@ -11,8 +11,29 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 
 from lib import KIT, REMOTE, SOURCE_FILE, die, ensure_remote, git, require_project, resolve, source_get
+
+
+def gh(*args):
+    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if r.returncode:
+        die(f"gh {' '.join(args)} failed: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def push_as_gh(address, branch, cwd):
+    """Push with the GitHub CLI's sign-in. Git's own stored password may belong to another account, and git deletes it
+    when a push is refused. A fork that was just made can take a few seconds to accept a push."""
+    command = ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-q", address, branch]
+    for wait in (2, 5, 10, None):
+        r = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+        if not r.returncode:
+            return
+        if wait is None:
+            die(r.stderr.strip())
+        time.sleep(wait)
 
 
 def main():
@@ -67,10 +88,13 @@ def main():
             if not shutil.which("gh"):
                 die("The GitHub CLI is needed: https://cli.github.com, then run: gh auth login")
             repo = re.sub(r"\.git$", "", re.sub(r"^.*github\.com[:/]", "", url))
-            login = subprocess.run(["gh", "api", "user", "-q", ".login"], capture_output=True, text=True).stdout.strip()
-            subprocess.run(["gh", "repo", "fork", repo, "--clone=false"], capture_output=True)   # no-op if you already have a fork
-            fork = os.environ.get("FORK_URL", f"https://github.com/{login}/{repo.split('/')[-1]}")
-            git("push", "-q", fork, branch, cwd=wt)
+            login = gh("api", "user", "-q", ".login")
+            if repo.split("/")[0].lower() == login.lower():
+                full = repo   # your own upstream cannot be forked: the branch goes into it
+            else:
+                full = gh("api", "-X", "POST", f"repos/{repo}/forks", "-q", ".full_name")   # the fork you already have, or a new one
+            fork = os.environ.get("FORK_URL", f"https://github.com/{full}")
+            push_as_gh(fork, branch, wt)
             if subprocess.run(["gh", "pr", "create", "--repo", repo, "--head", f"{login}:{branch}", "--base", base, "--fill"], cwd=root).returncode:
                 die(f"The branch is pushed to {fork}, but the pull request could not be opened. Nothing is recorded as sent: run this again once that is fixed.")
         else:
