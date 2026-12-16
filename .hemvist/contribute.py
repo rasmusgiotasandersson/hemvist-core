@@ -71,7 +71,8 @@ def main():
             subprocess.run(["gh", "repo", "fork", repo, "--clone=false"], capture_output=True)   # no-op if you already have a fork
             fork = os.environ.get("FORK_URL", f"https://github.com/{login}/{repo.split('/')[-1]}")
             git("push", "-q", fork, branch, cwd=wt)
-            subprocess.run(["gh", "pr", "create", "--repo", repo, "--head", f"{login}:{branch}", "--base", base, "--fill"], cwd=root, check=False)
+            if subprocess.run(["gh", "pr", "create", "--repo", repo, "--head", f"{login}:{branch}", "--base", base, "--fill"], cwd=root).returncode:
+                die(f"The branch is pushed to {fork}, but the pull request could not be opened. Nothing is recorded as sent: run this again once that is fixed.")
         else:
             git("push", "-q", url, branch, cwd=wt)
             print(f"Pushed {sent} commit(s) as branch {branch} to {url}. Review it there and merge it into {base}.")
