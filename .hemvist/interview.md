@@ -13,4 +13,4 @@ Then write it up, saying that you are doing so:
 - Under "What this repo is" in `PROJECT.md`, at whatever length it takes. A fresh agent reads it before anything else and has no other context, so it has to stand alone.
 - Make the first heading of `PROJECT.md` the project's name, in place of "PROJECT.md". The folder keeps its name unless the person wants it renamed.
 - A short profile in `people/<name>.md` for each person you spoke with: their role, what they decide, and how to work with them.
-- Anything still to be done or decided goes on `PLAN.md`.
+- Anything still to be done or decided goes on `PLAN.md`, one line each as `What it is (who holds it).`, so the board shows who holds what.
