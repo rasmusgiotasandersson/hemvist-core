@@ -94,6 +94,46 @@ class TestTask(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("a.txt", r.stdout)
 
+    def test_items_finishing_one_after_another_do_not_conflict_in_the_plan(self):
+        plan = "# PLAN\n\n## Now\n\n- A\n- B\n- C\n\n## Next\n"
+        (self.root / "PLAN.md").write_text(plan)
+        self.commit("plan")
+        for n in "ab":
+            self.run_task("start", n)
+        for n, gone in (("a", "- A\n"), ("b", "- B\n")):
+            wc = self.root / ".worktrees" / n
+            (wc / (n + ".txt")).write_text(n + "\n")
+            (wc / "PLAN.md").write_text(plan.replace(gone, ""))
+            self.commit("finish " + n, wc)
+        r = self.run_task("finish", "--merge", cwd=self.root / ".worktrees" / "a")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = self.run_task("finish", "--merge", cwd=self.root / ".worktrees" / "b")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.root / "PLAN.md").read_text(), plan.replace("- A\n", "").replace("- B\n", ""))
+        self.assertTrue((self.root / "b.txt").exists())
+
+    def test_an_edit_elsewhere_in_the_main_folder_does_not_block_the_merge(self):
+        self.run_task("start", "x")
+        wc = self.root / ".worktrees" / "x"
+        (wc / "b.txt").write_text("b\n")
+        self.commit("work", wc)
+        (self.root / "a.txt").write_text("someone is mid-edit\n")
+        r = self.run_task("finish", "--merge", cwd=wc)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((self.root / "a.txt").read_text(), "someone is mid-edit\n")
+
+    def test_finish_says_when_a_rebase_is_left_unfinished(self):
+        self.run_task("start", "x")
+        wc = self.root / ".worktrees" / "x"
+        (wc / "a.txt").write_text("mine\n")
+        self.commit("mine", wc)
+        (self.root / "a.txt").write_text("theirs\n")
+        self.commit("theirs")
+        self.run_task("finish", cwd=wc)
+        r = self.run_task("finish", cwd=wc)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("rebase is still under way", r.stderr)
+
     def test_drop_refuses_unmerged_work(self):
         self.run_task("start", "x")
         wc = self.root / ".worktrees" / "x"
