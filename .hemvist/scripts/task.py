@@ -12,7 +12,7 @@ is a second folder of the same project, with its own branch. The routine steps a
 the rebase conflicts or the tests fail. The main branch only ever moves forward (a fast-forward), so its history stays
 a straight line. Moving it forward is a separate step (--merge) because the person decides what reaches it.
 
-Claim the plan item on the main branch first (the kit's rule), then start the working copy from that commit.
+Claim the plan item on the main branch first (the core's rule), then start the working copy from that commit.
 Standard library only.
 """
 import argparse
@@ -41,7 +41,7 @@ def main_branch(root):
 
 
 def quick_tests(root):
-    """The kit's quick tests, the same ones the commit hook runs, plus any the person adds with --test."""
+    """The core's quick tests, the same ones the commit hook runs, plus any the person adds with --test."""
     found = sorted((root / ".hemvist" / "scripts").glob("test_*.py")) + sorted((root / ".hemvist" / "modules").glob("*/test_*.py"))
     return [str(p.relative_to(root)) for p in found if p.name != "test_flow.py"]
 

@@ -27,10 +27,10 @@ class TestTask(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name).resolve() / "proj"
         self.root.mkdir()
-        # The script imports lib.py from the kit beside it, so the project carries a kit with no tests of its own.
-        kit = self.root / ".hemvist" / "scripts"
-        kit.mkdir(parents=True)
-        (kit / "task.py").write_text(TASK.read_text())
+        # The script imports lib.py from the core beside it, so the project carries a core with no tests of its own.
+        core = self.root / ".hemvist" / "scripts"
+        core.mkdir(parents=True)
+        (core / "task.py").write_text(TASK.read_text())
         (self.root / ".hemvist" / "lib.py").write_text((TASK.parent.parent / "lib.py").read_text())
         for c in (["init", "-q", "-b", "main"], ["config", "user.email", "t@t"], ["config", "user.name", "T"], ["config", "commit.gpgsign", "false"]):
             sh("git", *c, cwd=self.root)
