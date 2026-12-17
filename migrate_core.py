@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Move projects made from this repo onto its current kit layout, or point them at this repo's current address:
-    uv run migrate_kit.py [--dry-run] [--theirs] [--url ADDRESS] PROJECT...
+"""Move projects made from this repo onto its current core layout, or point them at this repo's current address:
+    uv run migrate_core.py [--dry-run] [--theirs] [--url ADDRESS] PROJECT...
 
-A project with an older layout (.soredia/, or .template/ and .template-source) gets one commit that moves its kit to
+A project with an older layout (.soredia/, or .template/ and .template-source) gets one commit that moves its core to
 .hemvist/, brings it to this repo's latest version as a three-way patch (so its own edits there are kept), records the
 upstream in .hemvist/upstream, and updates what names the old folder: the agent files and other markdown, the generated
 context in AGENTS.md, the .claude/commands link and the hook path. A .template/ project's old `template` remote goes;
 update.py adds the new `upstream` one when first run. A project made before projects recorded their version gets the
-version its .template/ is closest to. Where the project's own edits to the old kit conflict, nothing is committed;
---theirs takes this repo's kit as it is instead, dropping those edits, so list them first
+version its .template/ is closest to. Where the project's own edits to the old core conflict, nothing is committed;
+--theirs takes this repo's core as it is instead, dropping those edits, so list them first
 (git diff BASE:.soredia HEAD:.soredia, or .template).
 
 A project already on .hemvist/ whose upstream address differs from ADDRESS gets one commit that changes only that,
@@ -27,18 +27,18 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KIT, PIN = ".hemvist", ".hemvist/upstream"
-# Each older layout: its kit folder, where it recorded its upstream, and the git config key holding the commit there.
+CORE, PIN = ".hemvist", ".hemvist/upstream"
+# Each older layout: its core folder, where it recorded its upstream, and the git config key holding the commit there.
 LAYOUTS = {".template": (".template-source", "template.commit"), ".soredia": (".soredia/upstream", "upstream.commit")}
 OLD = OLD_PIN = OLD_KEY = None   # set per project by use_layout
 JUNK = {".DS_Store", "Thumbs.db", "desktop.ini", "__pycache__"}
 MARK = "refs/hemvist/migrate"
 AGENT_FILES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md", ".cursor/rules/agents.mdc"}
-PHRASES = [   # the old skeleton's wording, which named the kit "the template"
-    ("live in the template folder:", "live in the kit:"),
-    ("live in the template subtree:", "live in the kit:"),
-    ("add to the template's.", "add to the kit's."),
-    ("The template keeps that file's generated context", "The kit keeps that file's generated context"),
+PHRASES = [   # the old skeleton's wording, which named the core "the template"
+    ("live in the template folder:", "live in the core:"),
+    ("live in the template subtree:", "live in the core:"),
+    ("add to the template's.", "add to the core's."),
+    ("The template keeps that file's generated context", "The core keeps that file's generated context"),
 ]
 
 
@@ -89,7 +89,7 @@ def base_of(proj):
 
 
 def rewrite(text):
-    text = text.replace(OLD_PIN, PIN).replace(f"{OLD}/", f"{KIT}/").replace(f"refs/{OLD[1:]}/", f"refs/{KIT[1:]}/")
+    text = text.replace(OLD_PIN, PIN).replace(f"{OLD}/", f"{CORE}/").replace(f"refs/{OLD[1:]}/", f"refs/{CORE[1:]}/")
     for a, b in PHRASES:
         text = text.replace(a, b)
     return text
@@ -112,12 +112,12 @@ def migrate(proj, url, dry, theirs):
     try:
         if theirs:
             git("rm", "-rq", OLD, cwd=wt)
-            git("checkout", new, "--", KIT, cwd=wt)
+            git("checkout", new, "--", CORE, cwd=wt)
         else:
-            git("mv", OLD, KIT, cwd=wt)
-            patch = git("diff", "--binary", f"{base}:{OLD}", f"{new}:{KIT}", cwd=proj)
+            git("mv", OLD, CORE, cwd=wt)
+            patch = git("diff", "--binary", f"{base}:{OLD}", f"{new}:{CORE}", cwd=proj)
             if patch.strip():
-                r = subprocess.run(["git", "apply", "--3way", "--index", f"--directory={KIT}"], cwd=wt, input=patch.encode(), capture_output=True)
+                r = subprocess.run(["git", "apply", "--3way", "--index", f"--directory={CORE}"], cwd=wt, input=patch.encode(), capture_output=True)
                 if r.returncode:
                     bad = [l[2:] for l in git("status", "--porcelain", cwd=wt).splitlines() if l[:2] in ("UU", "AA", "DU", "UD")]
                     errs = [l for l in r.stderr.decode(errors="replace").splitlines() if l.startswith("error:")]
@@ -132,7 +132,7 @@ def migrate(proj, url, dry, theirs):
 
         changed, held = [], []
         for rel in git("ls-files", cwd=wt).splitlines():
-            if rel.startswith(f"{KIT}/") or not (rel in AGENT_FILES or rel.endswith(".md")):
+            if rel.startswith(f"{CORE}/") or not (rel in AGENT_FILES or rel.endswith(".md")):
                 continue
             f = wt / rel
             if f.is_symlink() or not f.is_file():
@@ -151,20 +151,20 @@ def migrate(proj, url, dry, theirs):
                 link.unlink()
             else:
                 shutil.rmtree(link)
-            os.symlink(os.path.join("..", KIT, "commands"), link, target_is_directory=True)
+            os.symlink(os.path.join("..", CORE, "commands"), link, target_is_directory=True)
             changed.append(".claude/commands")
         agents = wt / "AGENTS.md"
         if agents.is_file() and "<!-- BEGIN GENERATED AGENT CONTEXT -->" in agents.read_text(encoding="utf-8"):
-            subprocess.run([sys.executable, str(wt / KIT / "scripts" / "sync_agent_context.py")], cwd=wt, check=True, capture_output=True)
-        git("add", "-A", "--", ".", f":(exclude){KIT}", cwd=wt)
+            subprocess.run([sys.executable, str(wt / CORE / "scripts" / "sync_agent_context.py")], cwd=wt, check=True, capture_output=True)
+        git("add", "-A", "--", ".", f":(exclude){CORE}", cwd=wt)
         for rel in held:
-            print(f"  left {rel} as it is: it has uncommitted changes; replace {OLD}/ with {KIT}/ in it yourself")
-        print(f"  rewrote: {', '.join(sorted(set(changed))) or 'nothing outside the kit'}")
+            print(f"  left {rel} as it is: it has uncommitted changes; replace {OLD}/ with {CORE}/ in it yourself")
+        print(f"  rewrote: {', '.join(sorted(set(changed))) or 'nothing outside the core'}")
         if dry:
             print("  (dry run: nothing committed)")
             return
-        git("commit", "-q", "--no-verify", "-m", f"Move the kit to {KIT}/, at upstream {new[:7]}\n\n"
-            f"{OLD}/ becomes {KIT}/ and takes the upstream's latest version, from {base[:7]}"
+        git("commit", "-q", "--no-verify", "-m", f"Move the core to {CORE}/, at upstream {new[:7]}\n\n"
+            f"{OLD}/ becomes {CORE}/ and takes the upstream's latest version, from {base[:7]}"
             f"{' (its own edits to ' + OLD + '/ replaced)' if theirs else ''}. Its upstream is recorded in\n"
             f"{PIN} instead of {OLD_PIN}, and what named the old folder names the new one.", cwd=wt)
         commit = git("rev-parse", "HEAD", cwd=wt).strip()
@@ -184,7 +184,7 @@ def migrate(proj, url, dry, theirs):
         else:
             print(f"  {OLD}/ still holds files git does not track; look through them and delete the folder")
     if git("config", "core.hooksPath", cwd=proj, check=False).strip() == f"{OLD}/githooks":
-        git("config", "core.hooksPath", f"{KIT}/githooks", cwd=proj)
+        git("config", "core.hooksPath", f"{CORE}/githooks", cwd=proj)
     if OLD == ".template" and ok("remote", "get-url", "template", cwd=proj):
         git("remote", "remove", "template", cwd=proj)
     for ref in git("for-each-ref", "--format=%(refname)", "refs/template-tags", "refs/template", "refs/soredia", cwd=proj).split():
@@ -218,7 +218,7 @@ def repoint(proj, url, dry):
         print("  (dry run: nothing committed)")
         return
     git("config", "-f", str(proj / PIN), "upstream.url", url, cwd=proj)
-    git("commit", "-q", "--no-verify", "-m", f"Point the kit's upstream at {url}", "--", PIN, cwd=proj)
+    git("commit", "-q", "--no-verify", "-m", f"Point the core's upstream at {url}", "--", PIN, cwd=proj)
     follow_remote(proj, url)
     print(f"  committed {git('rev-parse', '--short', 'HEAD', cwd=proj).strip()}")
 
@@ -244,11 +244,11 @@ def main(argv):
             if proj == HERE:
                 raise Skip("this is the upstream itself")
             olds = [o for o in LAYOUTS if (proj / o).is_dir()]
-            if (proj / KIT).is_dir() and not olds:
+            if (proj / CORE).is_dir() and not olds:
                 repoint(proj, url, dry)
                 continue
             if not olds:
-                raise Skip(f"it has none of {', '.join(o + '/' for o in LAYOUTS)} or {KIT}/")
+                raise Skip(f"it has none of {', '.join(o + '/' for o in LAYOUTS)} or {CORE}/")
             if len(olds) > 1:
                 raise Skip(f"it has both {olds[0]}/ and {olds[1]}/; remove the stale one first")
             use_layout(olds[0])

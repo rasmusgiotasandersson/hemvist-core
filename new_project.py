@@ -4,7 +4,7 @@
     cd my-project
     uv run new_project.py
 
-The project gets a new git history of its own, with .hemvist/ (the kit: the reusable parts, pinned at the version
+The project gets a new git history of its own, with .hemvist/ (the core: the reusable parts, pinned at the version
 you cloned, with this repo as its upstream) and the project's starter files. The upstream's history is fetched into the
 same repo as a separate remote, so it never appears in the project's own log. Later versions are taken only with
 .hemvist/update.py. Standard library only. Open the project in the desktop app, or work in it with any agent or editor.
@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / ".hemvist"))
-from lib import KIT, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set   # noqa: E402
+from lib import CORE, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set   # noqa: E402
 
 
 def main(argv):
@@ -37,7 +37,7 @@ def main(argv):
               "for example Claude Code: https://claude.com/claude-code\n")
 
     # Only a fresh clone is turned into a project: this replaces the folder's contents and history.
-    if not (C / KIT / "skeleton").is_dir() or not (C / "new_project.py").is_file():
+    if not (C / CORE / "skeleton").is_dir() or not (C / "new_project.py").is_file():
         die("Run this inside a clone of the upstream.")
     if (C / SOURCE_FILE).exists():
         die("This folder is already a project.")
@@ -53,7 +53,7 @@ def main(argv):
 
     sha = git("rev-parse", "HEAD", cwd=C).strip()
     short = git("rev-parse", "--short", sha, cwd=C).strip()
-    print(f"This turns {C} into a project named {C.name}, using kit version {short}.")
+    print(f"This turns {C} into a project named {C.name}, using core version {short}.")
     print(f"The clone's git history is replaced by a new one. Updates will come from {upstream}.")
     try:
         answer = input("Continue? [y/N] ")
@@ -66,14 +66,14 @@ def main(argv):
     tmp = Path(tempfile.mkdtemp())
     P = tmp / C.name
     git("init", "-q", str(P))
-    archive = subprocess.run(["git", "archive", sha, KIT], cwd=C, capture_output=True, check=True).stdout
+    archive = subprocess.run(["git", "archive", sha, CORE], cwd=C, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(P, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
     source_set("url", upstream, P)
     source_set("commit", sha, P)
     # The environment uv made for this clone is about to be replaced, so the new project must not inherit it.
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    subprocess.run([sys.executable, str(P / KIT / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
+    subprocess.run([sys.executable, str(P / CORE / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
     ensure_remote(P)   # fetches the upstream's history as upstream/*, kept out of the project's log
     git("add", "-A", cwd=P)
     git("commit", "-q", "--no-verify", "-m", f"Start project from upstream {short}", cwd=P)
