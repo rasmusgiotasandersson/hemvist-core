@@ -188,6 +188,12 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(sorted(sh("git", "show", "--name-only", "--format=", "HEAD", cwd=self.root).stdout.split()), ["PLAN.md", "plans/second.md"])
         self.assertIn("- Second (Rasmus). → [plan](plans/second.md)", sh("git", "show", "HEAD:PLAN.md", cwd=self.root).stdout)
 
+    def test_link_writes_the_file_only(self):
+        code, out = self.run_plan("link", "--item", "Someday.", "--file", "plans/someday.md")
+        self.assertEqual((code, out["linked"]), (0, True))
+        self.assertIn("- Someday. → [plan](plans/someday.md)", (self.root / "PLAN.md").read_text())
+        self.assertEqual(self.subject(), "start")
+
     def test_missing_item_is_an_error(self):
         code, out = self.run_plan("finish", "--item", "Not there.")
         self.assertEqual(code, 1)

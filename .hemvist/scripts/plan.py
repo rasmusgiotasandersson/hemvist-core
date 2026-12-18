@@ -7,6 +7,7 @@
     uv run .hemvist/scripts/plan.py move --item ITEM --to SECTION [--index N]
     uv run .hemvist/scripts/plan.py edit --item ITEM --what TEXT [--who NAME]
     uv run .hemvist/scripts/plan.py claim --item ITEM --file plans/NAME.md   move the item to Now, link its plan file, commit both
+    uv run .hemvist/scripts/plan.py link --item ITEM --file plans/NAME.md   add the plan link to the item's line, in the file only
     uv run .hemvist/scripts/plan.py finish --item ITEM [--how done|dropped]  move the item's line to the top of DONE.md
     uv run .hemvist/scripts/plan.py finished [--limit N]                    what left the plan, newest first, as JSON
 
@@ -489,6 +490,15 @@ def run(args):
         how = "dropped" if args.how == "dropped" else "done"
         msg = f'PLAN.md: drop "{what_of(args.item)}"' if how == "dropped" else f'PLAN.md: "{what_of(args.item)}" is done'
         return change(root, {"PLAN.md": lambda t: remove_item(t, args.item), "DONE.md": lambda t: add_done(t, args.item, how)}, msg, commit=c)
+    if args.cmd == "link":
+        p = root / "PLAN.md"
+        if p.exists():
+            text = p.read_text(encoding="utf-8")
+            nxt = with_link(text, args.item, args.file)
+            if nxt != text:
+                p.write_text(nxt, encoding="utf-8")
+                return {"linked": True}
+        return {"linked": False}
     if args.cmd == "claim":
         return claim(root, args.item, args.file, commit=c)
     raise PlanError("unknown command")
@@ -518,6 +528,9 @@ def main(argv=None):
     fi = sub.add_parser("finish")
     fi.add_argument("--item", required=True)
     fi.add_argument("--how", choices=["done", "dropped"], default="done")
+    li = sub.add_parser("link")
+    li.add_argument("--item", required=True)
+    li.add_argument("--file", required=True)
     cl = sub.add_parser("claim")
     cl.add_argument("--item", required=True)
     cl.add_argument("--file", required=True)
