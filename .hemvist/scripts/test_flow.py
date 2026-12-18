@@ -98,9 +98,8 @@ class TestTemplateFlow(unittest.TestCase):
         self.assertIn("Already at", run("uv", "run", ".hemvist/update.py", "v9", cwd=proj).stdout)
 
         # the machine-readable side: status says what an update would bring and what holds it back; auto takes it only when safe
-        up2 = self.clone("up2")
-        (up2 / ".hemvist" / "commands" / "consistency.md").write_text((up2 / ".hemvist" / "commands" / "consistency.md").read_text() + "a second upstream line\n")
-        git("add", "-A", cwd=up2); git("commit", "-q", "-m", "second upstream edit", cwd=up2); git("push", "-q", "origin", "master", cwd=up2)
+        (up / ".hemvist" / "commands" / "consistency.md").write_text((up / ".hemvist" / "commands" / "consistency.md").read_text() + "a second upstream line\n")
+        git("add", "-A", cwd=up); git("commit", "-q", "-m", "second upstream edit", cwd=up); git("push", "-q", "origin", "master", cwd=up)
         st = json.loads(run("uv", "run", ".hemvist/update.py", "--status", cwd=proj).stdout)
         self.assertEqual((st["state"], st["held"]), ("behind", None))
         self.assertEqual([c["subject"] for c in st["commits"]], ["second upstream edit"])
