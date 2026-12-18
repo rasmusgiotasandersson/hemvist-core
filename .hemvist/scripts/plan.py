@@ -2,6 +2,7 @@
 """Read and change a project's PLAN.md, the way the core's rules describe, so people, agents and the app share one implementation.
 
     uv run .hemvist/scripts/plan.py show                                   the plan as JSON: its four sections and their items
+    uv run .hemvist/scripts/plan.py parse                                  the same for PLAN.md text given on standard input
     uv run .hemvist/scripts/plan.py add --section Next --what TEXT [--who NAME]
     uv run .hemvist/scripts/plan.py move --item ITEM --to SECTION [--index N]
     uv run .hemvist/scripts/plan.py edit --item ITEM --what TEXT [--who NAME]
@@ -462,6 +463,8 @@ def run(args):
         sections = read_plan(root)
         name = _git(root, "config", "user.name").stdout.strip().split()
         return {**sections, "user": name[0] if name else ""}
+    if args.cmd == "parse":
+        return parse_plan(sys.stdin.read())
     if args.cmd == "finished":
         return finished(root, max(1, min(args.limit, 500)))
     if args.cmd == "add":
@@ -497,6 +500,7 @@ def main(argv=None):
     ap.add_argument("--no-commit", action="store_true", help="change the files without committing")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("show")
+    sub.add_parser("parse")
     f = sub.add_parser("finished")
     f.add_argument("--limit", type=int, default=40)
     a = sub.add_parser("add")

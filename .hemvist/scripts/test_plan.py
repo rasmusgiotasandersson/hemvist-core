@@ -146,6 +146,10 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(out["user"], "T")
         self.assertEqual(out["sections"][1]["items"], ["First (agent).", "Second (Rasmus)."])
 
+    def test_parse_reads_standard_input(self):
+        r = subprocess.run([sys.executable, str(PLAN_PY), "parse"], input="## Now\n- x\n", capture_output=True, text=True)
+        self.assertEqual(json.loads(r.stdout)[0], {"name": "Now", "items": ["x"]})
+
     def test_add_commits_only_the_plan_and_spares_other_edits(self):
         (self.root / "other.txt").write_text("edited, not committed\n")
         sh("git", "add", "other.txt", cwd=self.root)             # staged by someone else
