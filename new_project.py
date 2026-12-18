@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / ".hemvist"))
-from lib import CORE, SOURCE_FILE, die, ensure_remote, git, need_uv, source_set   # noqa: E402
+from lib import CORE, SOURCE_FILE, die, git, need_uv   # noqa: E402
 
 
 def main(argv):
@@ -69,14 +69,11 @@ def main(argv):
     archive = subprocess.run(["git", "archive", sha, CORE], cwd=C, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(P, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
-    source_set("url", upstream, P)
-    source_set("commit", sha, P)
+    # The shared last steps of making a project (the pin, the starter files, the upstream's history, the first commit) are the
+    # core's own, the same ones the desktop app runs.
     # The environment uv made for this clone is about to be replaced, so the new project must not inherit it.
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    subprocess.run([sys.executable, str(P / CORE / "bootstrap.py")], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
-    ensure_remote(P)   # fetches the upstream's history as upstream/*, kept out of the project's log
-    git("add", "-A", cwd=P)
-    git("commit", "-q", "--no-verify", "-m", f"Start project from upstream {short}", cwd=P)
+    subprocess.run([sys.executable, str(P / CORE / "start.py"), "--upstream", upstream, "--commit", sha, "--label", "upstream"], cwd=P, check=True, stdout=subprocess.DEVNULL, env=env)
 
     old = tmp / "old"
     old.mkdir()
