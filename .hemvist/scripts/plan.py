@@ -8,6 +8,7 @@
     uv run .hemvist/scripts/plan.py edit --item ITEM --what TEXT [--who NAME]
     uv run .hemvist/scripts/plan.py claim --item ITEM --file plans/NAME.md   move the item to Now, link its plan file, commit both
     uv run .hemvist/scripts/plan.py link --item ITEM --file plans/NAME.md   add the plan link to the item's line, in the file only
+    uv run .hemvist/scripts/plan.py page --file plans/NAME.md [--item ITEM] [--edited]   commit an item's plan page (and its link, with --item)
     uv run .hemvist/scripts/plan.py finish --item ITEM [--how done|dropped]  move the item's line to the top of DONE.md
     uv run .hemvist/scripts/plan.py finished [--limit N]                    what left the plan, newest first, as JSON
 
@@ -449,6 +450,22 @@ def claim(root, item, file, commit=True):
     return change(root, {"PLAN.md": lambda t: claim_text(t, item, file), file: lambda t: t}, f"Claim: {what}", whole=[file], commit=commit)
 
 
+def page(root, file, item=None, edited=False, commit=True):
+    """Commits an item's plan page, written or edited by hand: the file as it is on disk, with the item's plan link
+    when the item is given, on their own like every other plan change."""
+    path = Path(root) / file
+    if not path.exists():
+        raise PlanError(f"{file} does not exist.")
+    if item:
+        what = re.sub(r"[.:]$", "", what_of(without_plan_link(item)))
+    else:
+        what = next((re.sub(r"^#+\s*", "", l).strip() for l in path.read_text(encoding="utf-8").splitlines() if l.strip()), path.stem)
+    changes = {file: lambda t: t}
+    if item:
+        changes["PLAN.md"] = lambda t: with_link(t, item, file)
+    return change(root, changes, f"Plan page{' edited' if edited else ''}: {what[:70]}", whole=[file], commit=commit)
+
+
 # ── Command line ─────────────────────────────────────────────────────────────────────────────────────────────────
 def section_arg(s):
     name = _section_name(s)
@@ -501,6 +518,8 @@ def run(args):
         return {"linked": False}
     if args.cmd == "claim":
         return claim(root, args.item, args.file, commit=c)
+    if args.cmd == "page":
+        return page(root, args.file, args.item, args.edited, commit=c)
     raise PlanError("unknown command")
 
 
@@ -531,6 +550,10 @@ def main(argv=None):
     li = sub.add_parser("link")
     li.add_argument("--item", required=True)
     li.add_argument("--file", required=True)
+    pg = sub.add_parser("page")
+    pg.add_argument("--file", required=True)
+    pg.add_argument("--item")
+    pg.add_argument("--edited", action="store_true")
     cl = sub.add_parser("claim")
     cl.add_argument("--item", required=True)
     cl.add_argument("--file", required=True)

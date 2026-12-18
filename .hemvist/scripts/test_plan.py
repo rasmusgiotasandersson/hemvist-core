@@ -188,6 +188,27 @@ class TestCommands(unittest.TestCase):
         self.assertEqual(sorted(sh("git", "show", "--name-only", "--format=", "HEAD", cwd=self.root).stdout.split()), ["PLAN.md", "plans/second.md"])
         self.assertIn("- Second (Rasmus). → [plan](plans/second.md)", sh("git", "show", "HEAD:PLAN.md", cwd=self.root).stdout)
 
+    def test_page_commits_the_file_and_its_link_on_their_own(self):
+        (self.root / "plans").mkdir()
+        (self.root / "plans" / "someday.md").write_text("# Someday\n\nA first look.\n")
+        (self.root / "PLAN.md").write_text((self.root / "PLAN.md").read_text() + "\nstray local line\n")
+        code, out = self.run_plan("page", "--item", "Someday.", "--file", "plans/someday.md")
+        self.assertEqual((code, out["committed"]), (0, True))
+        self.assertEqual(self.subject(), "Plan page: Someday")
+        self.assertEqual(sorted(sh("git", "show", "--name-only", "--format=", "HEAD", cwd=self.root).stdout.split()), ["PLAN.md", "plans/someday.md"])
+        shown = sh("git", "show", "HEAD:PLAN.md", cwd=self.root).stdout
+        self.assertIn("- Someday. → [plan](plans/someday.md)", shown)
+        self.assertNotIn("stray local line", shown)
+        self.assertIn("stray local line", (self.root / "PLAN.md").read_text())
+        (self.root / "plans" / "someday.md").write_text("# Someday\n\nEdited.\n")
+        code, out = self.run_plan("page", "--file", "plans/someday.md", "--edited")
+        self.assertEqual((code, out["committed"]), (0, True))
+        self.assertEqual(self.subject(), "Plan page edited: Someday")
+        self.assertEqual(sh("git", "show", "--name-only", "--format=", "HEAD", cwd=self.root).stdout.split(), ["plans/someday.md"])
+        code, out = self.run_plan("page", "--file", "plans/someday.md", "--edited")
+        self.assertEqual((code, out["committed"]), (0, True))   # nothing new: no further commit
+        self.assertEqual(self.subject(), "Plan page edited: Someday")
+
     def test_link_writes_the_file_only(self):
         code, out = self.run_plan("link", "--item", "Someday.", "--file", "plans/someday.md")
         self.assertEqual((code, out["linked"]), (0, True))
