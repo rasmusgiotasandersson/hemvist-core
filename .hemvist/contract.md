@@ -27,13 +27,13 @@ Always `uv run .hemvist/scripts/<script> ...` from anywhere with `--root <projec
 | `show` | | `{exists, sections: [{name, items: [item line]}], user}` |
 | `parse` | the plan text on standard input | `[{name, items}]` |
 | `finished` | `--limit` | `[{text, how: done or dropped, sha, when, subject}]`, newest first |
-| `add` | `--section`, `--what`, `--who` | `{committed, message}` |
+| `add` | `--section`, `--what`, `--who`, `--file` (the page, written first: the item is added already claimed and linked, in one commit) | `{committed, message}` |
 | `move` | `--item`, `--to`, `--index` | `{committed, message}` |
 | `edit` | `--item`, `--what`, `--who` | `{committed, message}` |
 | `claim` | `--item`, `--file` | `{committed, message}` |
 | `finish` | `--item`, `--how done or dropped` | `{committed, message, mentions: [file]}` |
 | `link` | `--item`, `--file` | `{linked}` (writes the file, commits nothing) |
-| `page` | `--file`, `--item`, `--edited` | `{committed, message}` |
+| `page` | `--file`, `--item`, `--edited` | `{committed, message}`; when the item already links another existing page, `{committed: false, reason, page}` and nothing is written |
 | `number` | | what it numbered |
 
 `committed` is false with a `reason` when there was nothing to change. `--item` is the item line as `show` gave it, or its number.
