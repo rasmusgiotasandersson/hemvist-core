@@ -4,7 +4,7 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #7 Set the core up by an agent: SETUP.md for an agent asked to start a project from the core, for people who are not developers (Claude). → [plan](plans/6-set-up-by-an-agent.md)
+- #7 Set the core up by an agent: SETUP.md for an agent asked to start a project from the core, for people who are not developers (Claude). → [plan](plans/7-set-up-by-an-agent.md)
 
 ## Next
 
