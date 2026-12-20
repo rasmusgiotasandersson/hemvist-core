@@ -17,3 +17,7 @@ In a public project nobody outside has write access, so a contributor works in a
 ## Needs deciding
 
 Where the project's maintainer address comes from: the project's `origin`, since a contributor's clone is of it. Proposed.
+
+## Outcome
+
+Done as planned, in the core commit `9f0918e`. `contribute.py --project` sends a project's own commits to its `origin`: the branch is cut from the default branch asked of `origin` (`PROJECT_REF` names another), the commits not yet in it that leave `.hemvist/` alone are applied with their messages, and the host handling is the existing one (fork and pull request on GitHub, a branch and a merge or pull request through `glab` or `tea`, a pushed branch elsewhere, `--patch DIR` for files). A commit mixing `.hemvist/` with project files is refused; one touching only `.hemvist/` is left to the core's own route. There is no record of what was sent (the core mode keeps one): the maintainer's branch is the record, and a commit that has landed there already is skipped. `lib.default_branch` takes an optional address for this. Four tests in `test_contribute_host.py` run it against a local bare origin. The process rules name the route for contributors without write access. The project's `origin` as the maintainer's address is as proposed.

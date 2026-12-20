@@ -2,6 +2,7 @@
 
 The work that has been finished or given up, newest first: each item's line as it stood in `PLAN.md`, with the date it left the plan, and its plan file, which keeps how and why. The rules are in `.hemvist/AGENTS.md`.
 
+- **2026-12-21** · Done · #49 contribute.py sends a project's own changes to its maintainer (Claude).
 - **2026-12-21** · Done · #48 task.py finish follows the project's working-together mode (Claude).
 - **2026-12-21** · Done · #47 Working together: who may add work, and who reads what first (core rules, interview, skeleton) (Claude).
 - **2026-12-20** · Done · #11 Fix the consistency findings of 2026-12-20 in this repository (Claude). → [plan](plans/11-consistency-fixes.md)
