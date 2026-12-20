@@ -4,6 +4,8 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
+- #47 Working together: who may add work, and who reads what first (core rules, interview, skeleton) (Claude). → [plan](plans/44-working-together-rules.md)
+
 ## Next
 
 ## Waiting on
