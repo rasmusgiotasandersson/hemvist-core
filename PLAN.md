@@ -4,8 +4,6 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #53 Conversations stay on the computer, never in the project's repository, and can be backed up to a private side repository on the same host (agent). → [plan](plans/53-conversations-stay-local.md)
-
 ## Next
 
 ## Waiting on

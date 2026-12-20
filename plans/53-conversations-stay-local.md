@@ -24,3 +24,7 @@ Rasmus decided on 2026-12-21 that conversations with agents no longer go into a 
 ## What needs deciding
 
 Nothing: Rasmus decided the direction and asked for the side repositories on GitHub. The side repository's name, `<project>-private`, is the agent's choice, since it is meant for every kind of private material, not only conversations.
+
+## Outcome
+
+Built as planned, in fa47a71. `transcripts.py commit` now commits only to the side repository and pushes it in the background; without one, a conversation stays uncommitted on the computer. `backup` makes `transcripts/` its own repository, derives `<project>-private` on the project's host from `origin`, creates it private on GitHub with `--create` (any other host: make it there, then `--url`) and pushes; `backup-status` says whether and where. `keep_out` makes the project ignore `transcripts/` and stop tracking it, committing that alone through a separate index so nothing else staged rides along; `backup` runs it first, and `update.py`'s finish step runs it on the next core update of every project, so existing projects follow without anyone doing it. Different from the plan: nothing. The history of a project that committed transcripts is left alone; the rule says to rewrite it before going public. Checked with the quick tests, three new tests in `test_transcripts.py` (side repository against a bare repository in a folder, the address derived from `origin`, a tracking project that stops) and `test_flow.py`.
