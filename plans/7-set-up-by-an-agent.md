@@ -17,3 +17,7 @@ The clone and `new_project.py` steps are run on this Mac against a local clone, 
 ## Needs deciding
 
 Nothing.
+
+## Outcome
+
+`SETUP.md` at the root of this repository tells an agent how to start a project from the core for a person who knows no git: behave plainly and ask a yes before each install, install git and uv (Windows through WSL), ask the project's name, clone, run `new_project.py` with its confirmation piped in (`echo y |`), then begin the first conversation. The README leads with this route and `AGENTS.md` points a fresh agent to it. Checked on this Mac: a clone of the branch turned into a project with `echo y | uv run new_project.py`, which made the first commit and the starter files. Not checked: clean machines, Linux and WSL. Nothing under `.hemvist/` changed.
