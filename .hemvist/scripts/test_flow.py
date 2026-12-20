@@ -161,7 +161,7 @@ class TestTemplateFlow(unittest.TestCase):
         proj = self.clone("gh-project")
         r = self.convert(proj)
         self.assertEqual(r.returncode, 0, r.stderr)
-        # Local repositories stand in for GitHub: "github.com" in the path is what selects the pull-request route.
+        # Local repositories stand in for GitHub: HEMVIST_HOST=github selects the pull-request route.
         upstream, fork = self.tmp / "github.com" / "owner" / "core.git", self.tmp / "fork.git"
         for repo in (upstream, fork):
             git("clone", "-q", "--bare", str(self.hub), str(repo), cwd=self.tmp)
@@ -175,7 +175,7 @@ class TestTemplateFlow(unittest.TestCase):
         agents.write_text(agents.read_text() + "a rule to send\n")
         git("commit", "-q", "-am", "AGENTS: a rule to send", cwd=proj)
 
-        env = {**ENV, "PATH": f"{stub.parent}{os.pathsep}{ENV['PATH']}", "FORK_URL": str(fork)}
+        env = {**ENV, "PATH": f"{stub.parent}{os.pathsep}{ENV['PATH']}", "FORK_URL": str(fork), "HEMVIST_HOST": "github"}
 
         def contribute(**extra):
             return subprocess.run(["uv", "run", ".hemvist/contribute.py"], cwd=proj, env={**env, **extra}, capture_output=True, text=True, encoding="utf-8")
