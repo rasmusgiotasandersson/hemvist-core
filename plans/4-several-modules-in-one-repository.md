@@ -13,3 +13,7 @@ Rasmus, 2026-12-20: modules can live several in the same repository, thematicall
 ## How it is checked
 
 `test_module.py`, `test_contract.py`, `test_flow.py`.
+
+## Outcome
+
+Done 2026-12-20. `module.py` looks for `NAME/module.toml` first and falls back to the repository's root; install, review, diff and the question of being behind all use only that folder (`git archive commit:NAME`, `git diff --relative`, tree hashes). The review answer gains `folder`. `test_module.py` has a test with two modules in one repository (8 tests); the contract and `PROJECT.md` say so. The `design` repository keeps its module at the root, which still works.
