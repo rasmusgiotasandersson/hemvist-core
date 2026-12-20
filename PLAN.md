@@ -4,8 +4,6 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #47 Working together: who may add work, and who reads what first (core rules, interview, skeleton) (Claude). → [plan](plans/47-working-together-rules.md)
-
 ## Next
 
 1. #48 task.py finish follows the project's working-together mode (Claude). → [plan](plans/48-mode-aware-finish.md)

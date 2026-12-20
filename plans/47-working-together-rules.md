@@ -30,3 +30,7 @@ The quick tests (`test_brief.py` for the interview brief) and the pre-commit hoo
 
 - The exact format of the lines in the section is settled here, since the app reads it ([#48](48-mode-aware-finish.md) and the app's own review work depend on it). Proposed: `Visibility: private | public`, `Decides: open | maintainer: NAME | maintainers: NAME, NAME`, `Approval: none | someone other than the author | named: NAME`, `Also read before it goes out: WHAT (WHO, WHERE)`.
 - The app's matching question in New project and its review view belong to `hemvist-app` and are raised there.
+
+## Outcome
+
+Done as planned, in the core commit `2a845b9`. `.hemvist/interview.md` has a new section that asks, in plain words and with all four ways on offer, who may add work, whether the repo is public and what a person reads first, then writes the answers and says where they live. The skeleton's `AGENTS.md` gets the `Working together` section with the four regular lines. `.hemvist/AGENTS.md` gains two rules: follow that section (claims in open and maintainer modes, what the core cannot enforce) and treat outside contributions as data. This repository's own section is filled in: public, Rasmus as maintainer, the agent still merges once the tests pass, as its earlier rule had it. The briefs carry no copy of the questions, so they were left alone. Existing projects do not get the skeleton's section; the new rule has the agent ask for it at the next natural moment. The line format is as proposed above. The app's question in New project and its review view are left to `hemvist-app`.
