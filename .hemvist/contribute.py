@@ -5,7 +5,7 @@
     uv run .hemvist/contribute.py --patch DIR     the same, written as patch files in DIR instead of pushed
 
 Your commits that touched .hemvist/ are applied, with their messages, to a new branch cut from the upstream's
-latest master. No particular host is needed. By default the branch is pushed:
+latest default branch. No particular host is needed. By default the branch is pushed:
   - a github.com upstream gets a fork and a pull request, or, when it is your own, the branch and a pull request
     without a fork (needs the GitHub CLI, signed in with `gh auth login`; the push uses that sign-in);
   - a GitLab upstream gets the branch and, with the GitLab CLI (`glab`) installed, a merge request;
@@ -23,7 +23,7 @@ import tempfile
 import sys
 import time
 
-from lib import CORE, REMOTE, SOURCE_FILE, die, ensure_remote, git, require_project, resolve, source_get
+from lib import CORE, REMOTE, SOURCE_FILE, default_branch, die, ensure_remote, git, require_project, resolve, source_get
 
 
 def gh(*args):
@@ -114,7 +114,7 @@ def main():
         die("Commit your changes to .hemvist/ first.")
     ensure_remote(root)
     url = source_get("url", root)
-    base = os.environ.get("UPSTREAM_REF", "master")
+    base = os.environ.get("UPSTREAM_REF") or default_branch(root) or "master"
     tip = resolve(base, root)
     if not tip:
         die(f"The upstream has no '{base}' branch.")

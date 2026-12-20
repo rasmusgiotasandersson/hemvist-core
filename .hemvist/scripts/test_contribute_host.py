@@ -4,7 +4,9 @@
 Which kind of host an upstream address is on, as contribute.py reads it: GitHub, GitLab, Forgejo (Codeberg, Gitea), or anything else."""
 import importlib.util
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,6 +15,24 @@ sys.path.insert(0, str(CORE))
 spec = importlib.util.spec_from_file_location("contribute", CORE / "contribute.py")
 contribute = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(contribute)
+
+
+lib = importlib.import_module("lib")
+
+
+class TestDefaultBranch(unittest.TestCase):
+    def test_the_upstreams_default_branch_is_whatever_it_serves(self):
+        with tempfile.TemporaryDirectory() as t:
+            hub, proj = os.path.join(t, "hub.git"), os.path.join(t, "proj")
+            for args in (["init", "-q", "--bare", "-b", "trunk", hub], ["init", "-q", proj]):
+                subprocess.run(["git", *args], check=True, capture_output=True)
+            os.makedirs(os.path.join(proj, ".hemvist"))
+            subprocess.run(["git", "config", "-f", os.path.join(proj, ".hemvist", "upstream"), "upstream.url", hub], check=True)
+            work = os.path.join(t, "work")
+            subprocess.run(["git", "clone", "-q", hub, work], check=True, capture_output=True)
+            subprocess.run(["git", "-C", work, "-c", "user.name=T", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", work, "push", "-q", "origin", "HEAD:trunk"], check=True, capture_output=True)
+            self.assertEqual(lib.default_branch(__import__("pathlib").Path(proj)), "trunk")
 
 
 class TestHostKind(unittest.TestCase):
