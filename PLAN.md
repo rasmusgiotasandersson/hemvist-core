@@ -4,8 +4,6 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #48 task.py finish follows the project's working-together mode (Claude). → [plan](plans/48-mode-aware-finish.md)
-
 ## Next
 
 1. #49 contribute.py sends a project's own changes to its maintainer (Claude). → [plan](plans/49-contribute-project-changes.md)
