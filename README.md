@@ -14,7 +14,11 @@ A project is plain markdown in git, on your own computer: what it's for, what's 
 
 The desktop app that creates, tracks and opens projects is its own repository: [hemvist-app](https://github.com/rasmusgiotasandersson/hemvist-app). Everything here works without it.
 
-## Before you start
+## The easy way: let your agent do it
+
+You do not need to know git or use a terminal. Open an AI coding agent you already have (Claude Code, Codex, Gemini and others) in an empty folder, give it the address of this repository and say: **"Start a Hemvist project from this: read SETUP.md."** It tells you what it needs to install and why, asks for your yes, installs it and makes the project. Windows is used through WSL (a Linux that runs inside Windows). The rest of this page is the same thing by hand.
+
+## Or by hand: before you start
 
 You need three things on your computer. Nothing here installs them for you; each has its own guide for every operating system, and these are the usual commands from them:
 

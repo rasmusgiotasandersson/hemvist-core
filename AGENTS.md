@@ -6,6 +6,7 @@ Process rules — how to work here — live in Hemvist core: [.hemvist/AGENTS.md
 
 Rules that apply to this repository only and add to the core's. Keep process in `.hemvist/`; keep substance in `PROJECT.md` and its documents.
 
+- When the person asks you to start a Hemvist project from this repository ("set this up", "start a project from this"), follow [SETUP.md](SETUP.md): it is written for you, for a person who may know nothing about terminals or git.
 - This repository is Hemvist core and nothing else: it is the upstream of every project, and it has no `.hemvist/upstream` because its core is the source. The desktop app lives in its own repository, `hemvist-app`, and speaks to the core only through [.hemvist/contract.md](.hemvist/contract.md). A change to what that contract promises raises `.hemvist/contract` and lands with its test (`test_contract.py`) in the same commit.
 - `.hemvist/` must stay generic: anything naming a project's domain, documents or people belongs in that project. This repository is public: money, business plans, outreach, personal circumstances and anything about other projects never go in a file or commit message here; when unsure, ask before writing it.
 - Verify a change as described in [PROJECT.md](PROJECT.md) before committing.
