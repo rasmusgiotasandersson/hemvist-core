@@ -2,4 +2,5 @@
 
 The work that has been finished or given up, newest first: each item's line as it stood in `PLAN.md`, with the date it left the plan, and its plan file, which keeps how and why. The rules are in `.hemvist/AGENTS.md`.
 
+- **2026-12-20** · Done · #4 Several modules in one repository, thematically grouped (Claude). → [plan](plans/4-several-modules-in-one-repository.md)
 - **2026-12-20** · Done · #2 Modules as repositories of their own: module.py, design leaves the core (Claude). → [plan](plans/2-modules-as-repositories.md)
