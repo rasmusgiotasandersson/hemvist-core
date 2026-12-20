@@ -4,9 +4,9 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-## Next
+- #49 contribute.py sends a project's own changes to its maintainer (Claude). → [plan](plans/49-contribute-project-changes.md)
 
-1. #49 contribute.py sends a project's own changes to its maintainer (Claude). → [plan](plans/49-contribute-project-changes.md)
+## Next
 
 ## Waiting on
 
