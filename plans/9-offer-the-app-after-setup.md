@@ -17,3 +17,7 @@ Read through against the app's `SETUP.md` for consistency. The install itself is
 ## Needs deciding
 
 Nothing.
+
+## Outcome
+
+`SETUP.md` has a new step 6 that offers the desktop app once git and uv are in place and, on a yes, clones `hemvist-app` beside the project and follows the `SETUP.md` there; a no is fine and can be revisited. The later optional step became 7. The app's own `SETUP.md` was adjusted to match (skip making a clone when the folder already is one). Read through for consistency; the install itself is the app's, checked there.
