@@ -1,4 +1,4 @@
-# #52 Conversations stay on the computer, backed up to a private side repository
+# #53 Conversations stay on the computer, backed up to a private side repository
 
 Scope: core
 
