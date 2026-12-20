@@ -12,6 +12,15 @@ Rules that apply to this repository only and add to the core's. Keep process in 
 - Verify a change as described in [PROJECT.md](PROJECT.md) before committing.
 - Work in this repository is not held for review: once an item's work is finished in its working copy and `task.py finish` reports the tests passing, the agent runs `task.py finish --merge` and `task.py drop NAME` itself. A rebase conflict or failing test is still the agent's to resolve first, never to merge around.
 
+## Working together
+
+How the people on this repository add work and who reads what first. To change any of it, edit the lines below or ask an agent to.
+
+- `Visibility:` public
+- `Decides:` maintainer: Rasmus
+- `Approval:` none beyond the rule above: once `task.py finish` reports the tests passing, the agent merges (adds the finished work to the main version) itself
+- `Also read before it goes out:` anything that names money, business plans, outreach or other projects (Rasmus, in chat), since this repository is public
+
 <!-- BEGIN GENERATED AGENT CONTEXT -->
 ## Preloaded project context
 ### .hemvist/AGENTS.md
