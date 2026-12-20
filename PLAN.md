@@ -4,7 +4,7 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #9 Offer the desktop app at the end of the core's setup: ask, and on a yes install it once git and uv are there (Claude). → [plan](plans/8-offer-the-app-after-setup.md)
+- #9 Offer the desktop app at the end of the core's setup: ask, and on a yes install it once git and uv are there (Claude). → [plan](plans/9-offer-the-app-after-setup.md)
 
 ## Next
 
