@@ -2,7 +2,7 @@
 
 **Your AI forgets. Your project shouldn't.** Hemvist keeps each long-running project as plain files you own, so you and any AI agent can pick up exactly where you left off. This repository is Hemvist core: the shared way of working every Hemvist project carries a copy of, and the upstream each takes it from.
 
-A project is plain markdown in git, on your own computer: what it's for, what's been decided, what's still open, and the data it depends on. The agent you already use (Claude Code, Codex, Gemini) reads the rules at the start of every session and keeps the record current. The core is those rules and the tools around them:
+A project is plain markdown in git, on your own computer: what it's for, what's been decided, what's still open, and the data it depends on. The agent you already use (Claude Code, Codex, Antigravity) reads the rules at the start of every session and keeps the record current. The core is those rules and the tools around them:
 
 - **An agent that starts informed.** A short written process (`AGENTS.md`) and a record of what the project is (`PROJECT.md`) load at the start of every session. The first session is a conversation: the agent asks what you're doing and writes it down.
 - **A plan that lives in the repo.** `PLAN.md`, with `plan.py` to change it, a numbered plan page per item, and `DONE.md` for what's finished.
@@ -16,7 +16,7 @@ The desktop app that creates, tracks and opens projects is its own repository: [
 
 ## The easy way: let your agent do it
 
-You do not need to know git or use a terminal. Open an AI coding agent you already have (Claude Code, Codex, Gemini and others) in an empty folder, give it the address of this repository and say: **"Start a Hemvist project from this: read SETUP.md."** It tells you what it needs to install and why, asks for your yes, installs it and makes the project. Windows is used through WSL (a Linux that runs inside Windows). The rest of this page is the same thing by hand.
+You do not need to know git or use a terminal. Open an AI coding agent you already have (Claude Code, Codex, Antigravity and others) in an empty folder, give it the address of this repository and say: **"Start a Hemvist project from this: read SETUP.md."** It tells you what it needs to install and why, asks for your yes, installs it and makes the project. Windows is used through WSL (a Linux that runs inside Windows). The rest of this page is the same thing by hand.
 
 ## Or by hand: before you start
 

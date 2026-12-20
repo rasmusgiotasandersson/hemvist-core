@@ -17,3 +17,7 @@ Quick tests, as in `PROJECT.md`; the change is prose only.
 ## Needs deciding
 
 Whether `GEMINI.md` (root and `.hemvist/skeleton/`) should become, or be joined by, the file Antigravity reads. Rasmus to say which file that is.
+
+## Outcome
+
+`README.md` names Antigravity in both places it lists agents. The `GEMINI.md` files are untouched, pending the question above. A first, unplanned edit of the same lines was reverted and redone through the plan and a working copy.
