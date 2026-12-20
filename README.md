@@ -31,6 +31,8 @@ Check with `git --version` and `uv --version` in a new terminal window (PowerShe
 
 ## Start a project
 
+No account anywhere is needed: a project starts and works on your own computer, and an upstream is any git address (GitHub, GitLab, Codeberg, a server of your own, or a folder). A host is worth having for backup, sharing and review, and never required.
+
 With the [Hemvist app](https://github.com/rasmusgiotasandersson/hemvist-app), **New project** on its home view does this for you. Without it, clone this repo under your project's name, then run the script inside it. The commands are the same on every OS. For a project called `my-project`:
 
 ```bash
@@ -61,7 +63,7 @@ uv run .hemvist/contribute.py        # send an improvement you made to .hemvist/
 
 `update.py` applies the changes between your version and the new one to `.hemvist/` and commits them as one commit in your log. Edits you made in `.hemvist/` are kept; if one conflicts with the update, you resolve it like any merge conflict. The upstream's address and version are recorded in `.hemvist/upstream`.
 
-Improve the core from inside a real project, when you notice something that should work better: change it in `.hemvist/` in a commit of its own (the pre-commit hook refuses a commit that mixes `.hemvist/` with project files), then run `contribute.py`. It applies your `.hemvist/` commits, with their messages, to a branch cut from the upstream's latest version and pushes it, so you need permission to push to the upstream's repo; the branch is then merged into the upstream's base branch (an agent asked to contribute does that itself and reports the commit). For an upstream on GitHub it forks the repo and opens a pull request instead. Only generic improvements belong in the core; anything about your project stays in the project.
+Improve the core from inside a real project, when you notice something that should work better: change it in `.hemvist/` in a commit of its own (the pre-commit hook refuses a commit that mixes `.hemvist/` with project files), then run `contribute.py`. It applies your `.hemvist/` commits, with their messages, to a branch cut from the upstream's latest version and pushes it, so you need permission to push to the upstream's repo; the branch is then merged into the upstream's base branch (an agent asked to contribute does that itself and reports the commit). For an upstream on GitHub it forks the repo and opens a pull request instead; GitLab and Forgejo (Codeberg, Gitea) upstreams get a merge or pull request through `glab` or `tea` when installed. With no account or write access anywhere, `uv run .hemvist/contribute.py --patch DIR` writes the same commits as patch files plus a description to send by email or chat. Only generic improvements belong in the core; anything about your project stays in the project.
 
 ## What's in this repo
 
