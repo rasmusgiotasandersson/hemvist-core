@@ -4,8 +4,6 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #2 Modules as repositories of their own: module.py, design leaves the core (Claude). → [plan](plans/2-modules-as-repositories.md)
-
 ## Next
 
 ## Waiting on
