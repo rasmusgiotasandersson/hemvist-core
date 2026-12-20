@@ -4,7 +4,6 @@ The work ahead, and who holds each piece. One line per item: what it is, who hol
 
 ## Now
 
-- #51 Name Antigravity, not Gemini, as the Google agent in the docs (Claude). → [plan](plans/51-antigravity-name.md)
 
 ## Next
 
