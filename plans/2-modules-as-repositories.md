@@ -16,3 +16,7 @@ Decided 2026-12-19 in the app's `DECISIONS.md` (the split of core and app) and a
 ## How it is checked
 
 `test_module.py` (throwaway repositories), the quick tests and `test_contract.py` through the hook, `test_flow.py`.
+
+## Outcome
+
+Done 2026-12-20. `module.py` and `test_module.py` (7 tests) built as planned; `design` now lives in `rasmusgiotasandersson/hemvist-module-design` (private, with the history of its folder, a `module.toml`, README and licence) and left the core; the hook, `task.py`, `links.py`, the rules and the contract were moved to `modules/`; `test_contract.py` checks the contract lists the module commands. Decided in `DECISIONS.md` (2026-12-20). Commits: b25fa50 (core), the root commit that follows it. Not built: a registry of modules, a cooling-off period, an advisory summary, automatic updates, and the hook points a module contributes through (the formula tables move onto them later). The contract number stays 1: the change only adds commands.

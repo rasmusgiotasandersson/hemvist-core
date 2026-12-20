@@ -74,7 +74,7 @@ This repo is laid out as a project itself. Everything reusable lives in `.hemvis
 | `.hemvist/deliverables.md` | The format of `deliverables.toml`, where a project declares what it produces. |
 | `.hemvist/githooks/` | Pre-commit: broken links, stale tables and failing tests block a commit, as does a commit that mixes `.hemvist/` with project files. |
 | `.hemvist/commands/` | `/consistency` and `/fix-consistency` for Claude Code. |
-| `.hemvist/modules/` | Optional working instructions a project adopts, such as `design`. |
+| `.hemvist/scripts/module.py` | Takes optional modules, each a repository of its own, into a project at a pinned commit, after a review; `design` is the first. |
 | `.hemvist/skeleton/` | Files each project owns (`PROJECT.md`, `PLAN.md`, `DONE.md`, `DECISIONS.md`, its `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `pyproject.toml`, `scratch/` and the files other agents read), copied once. |
 | `.hemvist/update.py`, `contribute.py` | Take core changes into a project; send improvements back. |
 | `.hemvist/bootstrap.py`, `lib.py` | Wire a repo to the core (run by `new_project.py`), and the helpers the scripts share. |
