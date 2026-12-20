@@ -20,18 +20,18 @@ You do not need to know git or use a terminal. Open an AI coding agent you alrea
 
 ## Or by hand: before you start
 
-You need three things on your computer. Nothing here installs them for you; each has its own guide for every operating system, and these are the usual commands from them:
+You need three things on your computer. By hand, you install them yourself; each has its own guide for every operating system, and these are the usual commands from them:
 
 - **git**, to keep the history.
 - [**uv**](https://docs.astral.sh/uv/), which runs the core's Python scripts the same way on every OS and brings the Python version they need, so you do not install Python separately.
 - **An AI coding agent** that reads `AGENTS.md`, such as [Claude Code](https://claude.com/claude-code).
 
-| | Windows | macOS | Linux |
+| | Windows (through WSL) | macOS | Linux |
 |---|---|---|---|
-| git ([guide](https://git-scm.com/downloads)) | the [Git for Windows](https://git-scm.com/download/win) installer | run `git --version` in Terminal and accept the offer to install Apple's tools, or `brew install git` | your package manager, for example `sudo apt install git` or `sudo dnf install git` |
-| uv ([guide](https://docs.astral.sh/uv/getting-started/installation/)) | `winget install --id=astral-sh.uv -e` | `brew install uv` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| git ([guide](https://git-scm.com/downloads)) | inside WSL, as on Linux (usually already there) | run `git --version` in Terminal and accept the offer to install Apple's tools, or `brew install git` | your package manager, for example `sudo apt install git` or `sudo dnf install git` |
+| uv ([guide](https://docs.astral.sh/uv/getting-started/installation/)) | inside WSL, as on Linux | `brew install uv` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 
-Check with `git --version` and `uv --version` in a new terminal window (PowerShell on Windows).
+Check with `git --version` and `uv --version` in a new terminal window. **Windows is used through [WSL](https://learn.microsoft.com/windows/wsl/install)**, a Linux that runs inside Windows: run `wsl --install` once, open its terminal, and follow the Linux column there.
 
 ## Start a project
 
@@ -49,11 +49,11 @@ The script turns that clone into a project. It checks that git, uv and an AI cod
 
 Claude Code loads the rules automatically and has the `/consistency` commands; other agents are pointed to the rules from the project's own `AGENTS.md`.
 
-What the script does to the clone: the reusable parts (the core) stay in `.hemvist/`, pinned at the version you cloned, and the project gets starter files of its own (`PROJECT.md`, `AGENTS.md` and a few more). The clone's git history is replaced by a new one that starts with your project, so your project's log shows only your work. The history of this repo, the project's upstream, is fetched into the same repo as a separate remote, so you can read it with `git log upstream/master` without it ever appearing in your log or being pushed to your project's own remote. The script refuses to run in a clone with uncommitted changes or unpushed commits, or in the upstream's own repository.
+What the script does to the clone: the reusable parts (the core) stay in `.hemvist/`, pinned at the version you cloned, and the project gets starter files of its own (`PROJECT.md`, `AGENTS.md` and a few more). The clone's git history is replaced by a new one that starts with your project, so your project's log shows only your work. The history of this repo, the project's upstream, is fetched into the same repo as a separate remote, so you can read it with `git log upstream/main` (or the upstream's own branch name) without it ever appearing in your log or being pushed to your project's own remote. The script refuses to run in a clone with uncommitted changes or unpushed commits, or in the upstream's own repository.
 
 If you clone an existing project on another machine, run `uv run .hemvist/bootstrap.py` once in it to enable its pre-commit hook.
 
-The core was developed and tested on macOS. Everything in it is standard-library Python run by uv, so Windows and Linux are expected to work, but they have not been tried. On Windows, `.claude/commands` is a copy instead of a link unless Developer Mode is on (the script says so).
+The core was developed and tested on macOS. Everything in it is standard-library Python run by uv, so Linux and WSL are expected to work, but they have not been tried.
 
 ## Keep it current, and improve it
 
@@ -67,7 +67,7 @@ uv run .hemvist/contribute.py        # send an improvement you made to .hemvist/
 
 `update.py` applies the changes between your version and the new one to `.hemvist/` and commits them as one commit in your log. Edits you made in `.hemvist/` are kept; if one conflicts with the update, you resolve it like any merge conflict. The upstream's address and version are recorded in `.hemvist/upstream`.
 
-Improve the core from inside a real project, when you notice something that should work better: change it in `.hemvist/` in a commit of its own (the pre-commit hook refuses a commit that mixes `.hemvist/` with project files), then run `contribute.py`. It applies your `.hemvist/` commits, with their messages, to a branch cut from the upstream's latest version and pushes it, so you need permission to push to the upstream's repo; the branch is then merged into the upstream's base branch (an agent asked to contribute does that itself and reports the commit). For an upstream on GitHub it forks the repo and opens a pull request instead; GitLab and Forgejo (Codeberg, Gitea) upstreams get a merge or pull request through `glab` or `tea` when installed. With no account or write access anywhere, `uv run .hemvist/contribute.py --patch DIR` writes the same commits as patch files plus a description to send by email or chat. Only generic improvements belong in the core; anything about your project stays in the project.
+Improve the core from inside a real project, when you notice something that should work better: change it in `.hemvist/` in a commit of its own (the pre-commit hook refuses a commit that mixes `.hemvist/` with project files), then run `contribute.py`. It applies your `.hemvist/` commits, with their messages, to a branch cut from the upstream's latest version and pushes it, so you need permission to push to the upstream's repo; the branch is then merged into the upstream's base branch (an agent asked to contribute does that itself and reports the commit). For an upstream on GitHub it opens a pull request instead, from a fork unless the upstream is your own; GitLab and Forgejo (Codeberg, Gitea) upstreams get a merge or pull request through `glab` or `tea` when installed. With no account or write access anywhere, `uv run .hemvist/contribute.py --patch DIR` writes the same commits as patch files plus a description to send by email or chat. Only generic improvements belong in the core; anything about your project stays in the project.
 
 ## What's in this repo
 
@@ -76,14 +76,16 @@ This repo is laid out as a project itself. Everything reusable lives in `.hemvis
 | Path | Role |
 |---|---|
 | `.hemvist/AGENTS.md` | The process rules the agent follows, tool-agnostic. |
-| `.hemvist/scripts/` | `eval_tables.py` (deterministic table formulas), `links.py` (rename-safe link rewriting), `check_links.py` (finds broken links), `sync_agent_context.py` (keeps the rules copied into `AGENTS.md` current), `test_flow.py` (the whole workflow, end to end) and their tests. |
+| `.hemvist/scripts/` | `plan.py` (every change to `PLAN.md` and `DONE.md`), `task.py` (working copies), `transcripts.py` (conversations as markdown), `brief.py` (the opening briefs in `briefs/`), `eval_tables.py` (deterministic table formulas), `links.py` (rename-safe link rewriting), `check_links.py` (finds broken links), `sync_agent_context.py` (keeps the rules copied into `AGENTS.md` current), `test_flow.py` (the whole workflow, end to end) and their tests. |
+| `.hemvist/contract.md`, `interview.md` | What a tool may rely on (its number in `contract`), and the first conversation in a new project. |
 | `.hemvist/deliverables.md` | The format of `deliverables.toml`, where a project declares what it produces. |
 | `.hemvist/githooks/` | Pre-commit: broken links, stale tables and failing tests block a commit, as does a commit that mixes `.hemvist/` with project files. |
 | `.hemvist/commands/` | `/consistency` and `/fix-consistency` for Claude Code. |
 | `.hemvist/scripts/module.py` | Takes optional modules, each a repository of its own, into a project at a pinned commit, after a review; `design` is the first. |
 | `.hemvist/skeleton/` | Files each project owns (`PROJECT.md`, `PLAN.md`, `DONE.md`, `DECISIONS.md`, its `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `pyproject.toml`, `scratch/` and the files other agents read), copied once. |
 | `.hemvist/update.py`, `contribute.py` | Take core changes into a project; send improvements back. |
-| `.hemvist/bootstrap.py`, `lib.py` | Wire a repo to the core (run by `new_project.py`), and the helpers the scripts share. |
+| `.hemvist/bootstrap.py`, `start.py`, `lib.py` | Wire a repo to the core (run by `new_project.py`), turn a folder into a project (what `new_project.py` and the app run), and the helpers the scripts share. |
+| `SETUP.md` | Instructions for an agent asked to start a project for someone who knows no git. |
 | `new_project.py` | Turns a fresh clone into a project, after checking the tools you need. |
 | `migrate_core.py` | Moves projects from the older `.soredia/` and `.template/` layouts to `.hemvist/`, or points them at this repo's new address after it moves. |
 
