@@ -4,7 +4,7 @@ Scope: core
 
 ## What it is about
 
-Once a project states who may add work to its main version (see [#44](44-working-together-rules.md)), `task.py finish --merge` must respect it. Terms: **merging** is adding finished work, kept on its own branch, to the main version; **pushing** is sending a branch to the project's shared copy.
+Once a project states who may add work to its main version (see [#47](47-working-together-rules.md)), `task.py finish --merge` must respect it. Terms: **merging** is adding finished work, kept on its own branch, to the main version; **pushing** is sending a branch to the project's shared copy.
 
 ## What will change
 

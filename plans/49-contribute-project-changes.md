@@ -4,7 +4,7 @@ Scope: core
 
 ## What it is about
 
-In a public project nobody outside has write access, so a contributor works in a **fork** (their own copy on the host) and sends a **pull request** (a request that the maintainer adds the change). `contribute.py` does this today for changes to `.hemvist/` only, towards the core's upstream. Rasmus's call (2026-12-20): maintainer modes need the same route for a project's own files. Related: [#44](44-working-together-rules.md), [#45](45-mode-aware-finish.md).
+In a public project nobody outside has write access, so a contributor works in a **fork** (their own copy on the host) and sends a **pull request** (a request that the maintainer adds the change). `contribute.py` does this today for changes to `.hemvist/` only, towards the core's upstream. Rasmus's call (2026-12-20): maintainer modes need the same route for a project's own files. Related: [#47](47-working-together-rules.md), [#48](48-mode-aware-finish.md).
 
 ## What will change
 

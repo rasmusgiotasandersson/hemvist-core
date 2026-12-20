@@ -28,5 +28,5 @@ The quick tests (`test_brief.py` for the interview brief) and the pre-commit hoo
 
 ## Needs deciding
 
-- The exact format of the lines in the section is settled here, since the app reads it ([#45](45-mode-aware-finish.md) and the app's own review work depend on it). Proposed: `Visibility: private | public`, `Decides: open | maintainer: NAME | maintainers: NAME, NAME`, `Approval: none | someone other than the author | named: NAME`, `Also read before it goes out: WHAT (WHO, WHERE)`.
+- The exact format of the lines in the section is settled here, since the app reads it ([#48](48-mode-aware-finish.md) and the app's own review work depend on it). Proposed: `Visibility: private | public`, `Decides: open | maintainer: NAME | maintainers: NAME, NAME`, `Approval: none | someone other than the author | named: NAME`, `Also read before it goes out: WHAT (WHO, WHERE)`.
 - The app's matching question in New project and its review view belong to `hemvist-app` and are raised there.
