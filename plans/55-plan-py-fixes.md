@@ -17,3 +17,7 @@ Found by Rasmus's agent on 2026-12-21 while working in several projects.
 ## How it is checked
 
 New tests in `test_plan.py` for both, and the core's quick tests.
+
+## Outcome
+
+Done as planned, in commit 38c88be. `add --file plans/N-name.md` leaves the file being claimed out of the count and gives the item N when nothing else uses that number; when an item in `PLAN.md` or `DONE.md`, or another page, already has it, `add` refuses and says so. Every `--item` accepts `53` or `#53` and is turned into the item's line before the command runs; a number not in `PLAN.md` is an error naming it. One case first written as a clash, a page named `4-` that no item uses, turned out to be free, and the test says so. Checked with two new tests in `test_plan.py`; `test_plan`, `test_contract` and `test_flow` pass.

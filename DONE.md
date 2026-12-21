@@ -2,6 +2,7 @@
 
 The work that has been finished or given up, newest first: each item's line as it stood in `PLAN.md`, with the date it left the plan, and its plan file, which keeps how and why. The rules are in `.hemvist/AGENTS.md`.
 
+- **2026-12-21** · Done · #55 Two bugs in plan.py: a page written before its claim shifts the number, and --item does not take a number (agent). → [plan](plans/55-plan-py-fixes.md)
 - **2026-12-21** · Done · #54 An update finishes with the new version's own step, so what a version adds to it takes effect at once (agent). → [plan](plans/54-finish-in-the-new-version.md)
 - **2026-12-21** · Done · #53 Conversations stay on the computer, never in the project's repository, and can be backed up to a private side repository on the same host (agent). → [plan](plans/53-conversations-stay-local.md)
 - **2026-12-21** · Done · #49 contribute.py sends a project's own changes to its maintainer (Claude).
