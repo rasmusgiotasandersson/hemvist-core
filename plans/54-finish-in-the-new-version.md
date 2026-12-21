@@ -1,4 +1,4 @@
-# Finish an update with the new version's own step
+# #54 Finish an update with the new version's own step
 
 Scope: core
 
